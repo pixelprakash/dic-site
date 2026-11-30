@@ -73,7 +73,7 @@ html[data-design='a'] .section-title {
   line-height: 0.95;
 }
 
-/* ── Navbar: black bar; transparent over the Home video ── */
+/* ── Navbar: black bar; brand red over the Home video ── */
 html[data-design='a'] .navbar {
   background: #000;
   border-bottom-color: transparent;
@@ -81,8 +81,10 @@ html[data-design='a'] .navbar {
   transition: background 0.3s var(--ease-smooth);
 }
 
+/* Over the home video the bar is flat brand red (the darker one, which keeps
+   its small white text readable). */
 html[data-design='a'] .navbar--hero {
-  background: transparent;
+  background: var(--color-dic-red-text-safe);
 }
 
 html[data-design='a'] .navbar__logo {

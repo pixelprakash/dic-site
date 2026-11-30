@@ -170,6 +170,13 @@ function document_(page, body, uses) {
   // the CMS content this page shows, so the app starts from the same
   const data = Object.fromEntries(uses.filter((key) => content[key]).map((key) => [key, content[key]]));
   const head = [
+    // the home hero's still frame is the largest thing on its first screen
+    ...(page.path === '/'
+      ? [
+          '<link rel="preload" as="image" href="/videos/hero/lab-v1-wide.webp" media="(min-aspect-ratio: 3/4)" fetchpriority="high">',
+          '<link rel="preload" as="image" href="/videos/hero/lab-v1-tall.webp" media="(max-aspect-ratio: 3/4)" fetchpriority="high">',
+        ]
+      : []),
     ...assetsFor(page.file),
     ...page.ld.map((d) => script(d)),
     ...(page.path === '/' ? [] : [script(breadcrumbs(page.path, page.title), ' id="ld-breadcrumb"')]),

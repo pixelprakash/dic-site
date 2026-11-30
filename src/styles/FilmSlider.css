@@ -98,6 +98,32 @@
 
 .fs__preview.is-live { opacity: 1; }
 
+/* The stand-in while a player gets ready: three frames from the film, each
+   fading in over the last while it moves slowly closer. */
+.fs__montage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fs__media .fs__montage img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: fs-cut 4.8s linear infinite;
+}
+
+.fs__media .fs__montage img:nth-child(2) { animation-delay: 1.6s; }
+.fs__media .fs__montage img:nth-child(3) { animation-delay: 3.2s; }
+
+@keyframes fs-cut {
+  0% { opacity: 0; transform: scale(1); }
+  6% { opacity: 1; }
+  34% { opacity: 1; }
+  41% { opacity: 0; transform: scale(1.07); }
+  100% { opacity: 0; transform: scale(1.07); }
+}
+
 .fs__preview iframe {
   position: absolute;
   top: -100%;
@@ -452,4 +478,27 @@
 @media (prefers-reduced-motion: reduce) {
   .fs__slide { transition: none; }
   .fs__over { animation: none; }
+}
+
+/* Until its video appears, the current film's still moves in slowly, so the
+   slide is never a frozen picture. */
+.fs__media--drift > img {
+  animation: fs-drift 6s linear both;
+}
+
+@keyframes fs-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs__media--drift > img {
+    animation: none;
+  }
+}
+
+/* While the frames are moving, the play mark waits for the pointer, as it does
+   over the video itself. */
+.fs__media--drift:not(:hover) .fs__play .fs__play-mark {
+  opacity: 0;
 }

@@ -15,18 +15,31 @@
   inset: 0;
   z-index: 0;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px;
-  padding: 0 var(--page-gutter) clamp(24px, 4.9vh, 50px);
-  background: #0b0d14;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--color-dic-red);
   color: var(--color-white);
 }
 
+/* The film starts under the navbar, so the bar hides none of the picture. */
 .hh__media {
   position: absolute;
-  inset: 0;
+  inset: var(--hh-nav-h) 0 0;
   overflow: hidden;
+  /* the film's first frame; the video lies over it, clear until it has one */
+  background: url('/videos/hero/lab-v1-wide.webp') center top / cover no-repeat;
+}
+
+/* upright screens get the tall cut (see HomeHero.jsx) */
+@media (max-aspect-ratio: 3/4) {
+  .hh__media {
+    background-image: url('/videos/hero/lab-v1-tall.webp');
+    background-position: center;
+  }
+
+  .hh .hh__video {
+    object-position: center;
+  }
 }
 
 .hh__video {
@@ -34,37 +47,118 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center top;
 }
 
-/* Darkening: a light veil over the whole frame for legibility, a stronger
-   fall-off into the page colour at the bottom (the headline sits there) and a
-   short shade at the top for the transparent navbar. */
-.hh__media::after {
+/* The band: multiply lets the footage show through in deeper reds. It can only
+   darken the red, so white on it never drops below plain red's 4.08:1.
+   Don't give .hh__band a z-index, opacity or transform: any of them would cut
+   its colour off from the video and the blend would stop. */
+.hh__band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  padding: clamp(22px, 3.6vh, 38px) var(--page-gutter) clamp(24px, 4.2vh, 44px);
+}
+
+.hh__band::before {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    /* the headline sits bottom-left over a photograph: shade that side */
-    linear-gradient(75deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.42) 36%, rgba(0, 0, 0, 0) 66%),
-    linear-gradient(rgba(0, 0, 0, 0.66) 0, rgba(0, 0, 0, 0) 22%),
-    linear-gradient(rgba(0, 0, 0, 0.18) 0, rgba(0, 0, 0, 0.18) 100%),
-    linear-gradient(rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.78) 100%);
+  background: var(--color-dic-red);
+  mix-blend-mode: multiply;
   pointer-events: none;
 }
 
-.hh__title {
+.hh__name,
+.hh__actions {
   position: relative;
+}
+
+.hh__title {
   margin: 0;
-  max-width: 9ch;
   font-family: var(--font-display);
   font-weight: 800;
   font-stretch: 75%;
   font-style: normal;
-  font-size: clamp(3.5rem, 11.7vw, 11rem);
-  line-height: 0.9;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.75rem, min(5.6vw, 11vh), 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
   text-wrap: balance;
   color: var(--color-white);
+}
+
+/* bold and at least 18.66px: as "large text" it needs 3:1, which plain brand
+   red (4.08:1, the lightest the band can be) always meets */
+.hh__sub {
+  margin: 10px 0 0;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  color: var(--color-white);
+}
+
+/* underlined, so they read as links on the red without relying on colour */
+.hh__sub a {
+  display: inline-block;
+  padding-block: 2px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.hh__sub a:hover {
+  text-decoration-thickness: 3px;
+}
+
+.hh__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.hh__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  background: var(--color-white);
+  color: var(--color-dic-red-text-safe);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.hh__link:hover {
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+.hh__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  background: transparent;
+  color: var(--color-white);
+  cursor: pointer;
+}
+
+.hh__toggle:hover {
+  background: var(--color-white);
+  color: var(--color-dic-red-text-safe);
+}
+
+.hh :is(.hh__link, .hh__toggle, .hh__sub a):focus-visible {
+  outline: 3px solid var(--color-white);
+  outline-offset: 3px;
 }
 
 /* The page that scrolls over the fixed hero. */
@@ -76,15 +170,44 @@
   background: var(--color-cream);
 }
 
-@media (max-width: 720px) {
-  .hh {
+/* matches the shorter navbar on small screens (Navbar.css), so the section
+   below starts exactly at the bottom of the screen */
+@media (max-width: 768px) {
+  :root {
+    --hh-nav-h: 60px;
+  }
+}
+
+/* Narrow screens: name above, actions below. */
+@media (max-width: 900px) {
+  .hh__band {
     flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-end;
-    gap: 20px;
+    align-items: flex-start;
+    gap: 18px;
   }
 
   .hh__title {
-    max-width: none;
+    font-size: clamp(2.75rem, 10.5vw, 4.5rem);
+  }
+
+  .hh__sub {
+    font-size: 1.125rem;
+  }
+
+  .hh__actions {
+    align-self: stretch;
+    justify-content: space-between;
+  }
+}
+
+/* a narrow window that still gets the wide cut shows a slice of it: keep the
+   faces in the slice */
+@media (max-width: 720px) and (min-aspect-ratio: 3/4) {
+  .hh__media {
+    background-position: 60% top;
+  }
+
+  .hh__video {
+    object-position: 60% center;
   }
 }

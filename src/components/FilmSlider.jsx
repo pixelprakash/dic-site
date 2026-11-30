@@ -19,17 +19,31 @@ import '../styles/FilmSlider.css';
 //    glance and any film is one click away.
 //  • Pause freezes the picture and the timer (WCAG 2.2.2); off screen, in a
 //    background tab or behind the full film it stops altogether.
-//  • No YouTube player loads until the slider is on screen. Then there are at
-//    most two: the current film, and the next one running unseen so it can
-//    appear at once (privacy-enhanced youtube-nocookie).
+//  • The first film gets a head start: its player loads once the hero film has
+//    downloaded (or the visitor starts scrolling), so it is usually running by
+//    the time the slider is reached.
+//    Until it is, frames from inside the film stand in, moving. Once the slider has
+//    been seen, the films ahead and the one just left are kept loaded too, and
+//    pointing at an arrow or a name in the index starts loading that film
+//    (privacy-enhanced youtube-nocookie). None of this on slow connections.
+//  • A film's time on screen starts when its moving picture appears, not while
+//    it is still a photograph.
 //  • Reduced motion or data saver: starts paused, thumbnails only.
-const SECONDS = 8; // time on each film
+const SECONDS = 5; // time each film is on screen once its picture is moving
 // A YouTube player draws a large icon over the middle of the picture for its
-// first few seconds (seen at 4 s, gone by 4.8 s), so it is only uncovered once
-// it has been playing this long. The next film has usually done that unseen.
-const SETTLE_MS = 4600;
+// first few seconds (still there at 3.9 s, gone by 4.4 s), so it is only
+// uncovered once it has been playing this long. Films ahead do that unseen.
+const SETTLE_MS = 4500;
+// How many films ahead are got ready. With 5 s per film, one ahead is only just
+// in time, so wider screens (usually on better connections) prepare two.
+const aheadFor = () => (typeof window !== 'undefined' && window.innerWidth >= 900 ? 2 : 1);
+const GIVE_UP_MS = 7000; // no picture by then (YouTube blocked or slow): carry on with stills
+const LINGER_MS = 20000; // how long players are kept after the slider leaves the screen
 
 const thumb = (id) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+// Three frames YouTube takes from inside each film (about a quarter, half and
+// three quarters of the way through).
+const stills = (id) => [1, 2, 3].map((k) => `https://i.ytimg.com/vi/${id}/maxres${k}.jpg`);
 const previewUrl = (f) =>
   `https://www.youtube-nocookie.com/embed/${f.id}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&start=${f.start}`;
 
@@ -46,7 +60,7 @@ const PLAYER_ORIGIN = 'https://www.youtube-nocookie.com';
 // is already running, unseen, so it can be uncovered the moment its slide comes
 // to the middle. It is only paused when the visitor presses pause: YouTube
 // flashes a large icon over the picture whenever a script pauses or resumes it.
-function Preview({ film, play, frozen }) {
+function Preview({ film, play, frozen, onLive }) {
   const frame = useRef(null);
   const wasFrozen = useRef(false);
   const [playing, setPlaying] = useState(false);
@@ -91,8 +105,15 @@ function Preview({ film, play, frozen }) {
     };
   }, [hello]);
 
+  const live = playing && play;
+  useEffect(() => {
+    if (!live) return undefined;
+    onLive(film.id);
+    return () => onLive(null);
+  }, [live, film.id, onLive]);
+
   return (
-    <div className={`fs__preview${playing && play ? ' is-live' : ''}`} aria-hidden="true">
+    <div className={`fs__preview${live ? ' is-live' : ''}`} aria-hidden="true">
       <iframe ref={frame} src={previewUrl(film)} title={`Silent preview: ${film.title}`} tabIndex={-1} allow="autoplay; encrypted-media" onLoad={hello} />
     </div>
   );
@@ -107,13 +128,20 @@ export default function FilmSlider() {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData,
     );
   });
-  const [active, setActive] = useState(0);
+  // The current film, and the one just left (kept loaded for going back). They
+  // change together, so that player is never dropped and loaded again.
+  const [{ active, last }, setSlide] = useState({ active: 0, last: null });
   const [paused, setPaused] = useState(calm);
   const [inView, setInView] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [keyboardInside, setKeyboardInside] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [heldId, setHeldId] = useState(null); // film frozen by the pause button
+  const [engaged, setEngaged] = useState(false); // the visitor has started using the page
+  const [nearby, setNearby] = useState(true); // on screen now, or only just left
+  const [liveId, setLiveId] = useState(null); // film whose moving picture is showing
+  const [gaveUp, setGaveUp] = useState(false);
+  const [intent, setIntent] = useState(null); // film the visitor is pointing at
   const [open, setOpen] = useState(null);
   const rootRef = useRef(null);
   const dialogRef = useRef(null);
@@ -123,8 +151,15 @@ export default function FilmSlider() {
 
   const onScreen = inView && !hidden && !open;
   const running = !paused && onScreen;
-  const advancing = running && !keyboardInside && !hovering;
-  const go = useCallback((i) => setActive(((i % n) + n) % n), [n]);
+  const ready = calm || gaveUp || liveId === films[active].id;
+  const advancing = running && ready && !keyboardInside && !hovering;
+  // Players exist once the visitor is using the page, until the slider has
+  // been out of sight for a while.
+  const loadPlayers = !calm && !hidden && !open && (onScreen || (engaged && nearby));
+  const go = useCallback((i) => {
+    const target = ((i % n) + n) % n;
+    setSlide((s) => (s.active === target ? s : { active: target, last: s.active }));
+  }, [n]);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -137,6 +172,60 @@ export default function FilmSlider() {
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  // Start the first film's player (and its stand-in frames) ahead of the
+  // slider, without slowing what's on screen first: as soon as the hero film
+  // has all it needs, or at once if the visitor scrolls, touches or types. If
+  // the hero never reports (video blocked), a few seconds after page load.
+  useEffect(() => {
+    const slow = /2g|3g/.test(navigator.connection?.effectiveType || '');
+    if (calm || slow) return undefined;
+    const signs = ['scroll', 'wheel', 'pointerdown', 'touchstart', 'keydown'];
+    let timer = 0;
+    const stop = () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('load', soon);
+      window.removeEventListener('dic:hero-ready', wake);
+      signs.forEach((s) => window.removeEventListener(s, wake));
+    };
+    function wake() {
+      setEngaged(true);
+      stop();
+    }
+    function soon() {
+      timer = window.setTimeout(wake, 5000);
+    }
+    if ('heroReady' in document.documentElement.dataset) {
+      wake();
+      return undefined;
+    }
+    signs.forEach((s) => window.addEventListener(s, wake, { passive: true }));
+    window.addEventListener('dic:hero-ready', wake);
+    if (document.readyState === 'complete') soon();
+    else window.addEventListener('load', soon);
+    return stop;
+  }, [calm]);
+
+  // Before the slider is first seen, players wait for it; once it has been
+  // seen and left, they are dropped after a while.
+  const seen = useRef(false);
+  useEffect(() => {
+    if (inView) {
+      seen.current = true;
+      setNearby(true);
+      return undefined;
+    }
+    if (!seen.current) return undefined;
+    const t = window.setTimeout(() => setNearby(false), LINGER_MS);
+    return () => window.clearTimeout(t);
+  }, [inView]);
+
+  useEffect(() => {
+    setGaveUp(false);
+    if (!running) return undefined;
+    const t = window.setTimeout(() => setGaveUp(true), GIVE_UP_MS);
+    return () => window.clearTimeout(t);
+  }, [active, running]);
 
   // Open the connections to YouTube as the slider approaches, so the first
   // preview doesn't have to wait for them.
@@ -232,7 +321,7 @@ export default function FilmSlider() {
       onPointerLeave={() => setHovering(false)}
     >
       <div className="fs__head">
-        <h2 className="hx-display" id="fs-heading">Our work on film</h2>
+        <h2 className="hx-display" id="fs-heading">Our works</h2>
         <div className="fs__intro">
           <p>Heritage, craft, air mobility, virtual museums and the national DIC network.</p>
           <Link className="fs__all" to="/projects">
@@ -253,10 +342,15 @@ export default function FilmSlider() {
             const d = offsetFrom(i, active, n);
             const isActive = d === 0;
             const pos = Math.abs(d) > 1 ? (d > 0 ? 'out-r' : 'out-l') : String(d);
-            const isNext = i === (active + 1) % n;
+            const stepsAhead = (i - active + n) % n;
             const frozen = paused && heldId === f.id;
             // While paused, keep only the frozen picture; load nothing new.
-            const hasPlayer = onScreen && !calm && (paused ? isActive && frozen : isActive || isNext);
+            // Before the slider is first reached, only the film in front loads.
+            const reached = inView || seen.current;
+            const wantedPlayer = isActive || (reached && (
+              (stepsAhead > 0 && stepsAhead <= aheadFor()) || i === last || i === intent
+            ));
+            const hasPlayer = loadPlayers && (paused ? isActive && frozen : wantedPlayer);
             return (
               <div
                 key={f.id}
@@ -267,9 +361,22 @@ export default function FilmSlider() {
                 aria-label={`${i + 1} of ${n}: ${f.title}`}
                 aria-hidden={!isActive}
               >
-                <div className="fs__media">
-                  <img src={f.poster || thumb(f.id)} alt="" width="1280" height="720" loading="lazy" decoding="async" draggable="false" />
-                  {hasPlayer && <Preview film={f} play={isActive} frozen={frozen} />}
+                <div className={`fs__media${isActive && !paused && !calm ? ' fs__media--drift' : ''}`}>
+                  {/* Only the three cards that can be seen, and not before they
+                      are needed: all seven together are over a megabyte. */}
+                  {Math.abs(d) <= 1 && (engaged || inView || seen.current) && (
+                    <img src={f.poster || thumb(f.id)} alt="" width="1280" height="720" decoding="async" draggable="false" />
+                  )}
+                  {/* Until the video is ready, frames from inside the film cut from
+                      one to the next, so the slide is moving from the first moment. */}
+                  {isActive && engaged && !paused && !calm && liveId !== f.id && (
+                    <div className="fs__montage" aria-hidden="true">
+                      {stills(f.id).map((src) => (
+                        <img key={src} src={src} alt="" decoding="async" draggable="false" />
+                      ))}
+                    </div>
+                  )}
+                  {hasPlayer && <Preview film={f} play={isActive} frozen={frozen} onLive={setLiveId} />}
                   {isActive && (
                     // Mouse and touch shortcut for "Watch with sound" below,
                     // which is the control keyboard and screen readers use.
@@ -308,10 +415,10 @@ export default function FilmSlider() {
           })}
         </div>
 
-        <button type="button" className="fs__arrow fs__arrow--prev" onClick={() => go(active - 1)} aria-label="Previous film">
+        <button type="button" className="fs__arrow fs__arrow--prev" onClick={() => go(active - 1)} onPointerEnter={() => setIntent((active - 1 + n) % n)} aria-label="Previous film">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7" /></svg>
         </button>
-        <button type="button" className="fs__arrow fs__arrow--next" onClick={() => go(active + 1)} aria-label="Next film">
+        <button type="button" className="fs__arrow fs__arrow--next" onClick={() => go(active + 1)} onPointerEnter={() => setIntent((active + 1) % n)} aria-label="Next film">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7" /></svg>
         </button>
       </div>
@@ -331,6 +438,8 @@ export default function FilmSlider() {
                 type="button"
                 className="fs__tab"
                 onClick={() => go(i)}
+                onPointerEnter={() => setIntent(i)}
+                onFocus={() => setIntent(i)}
                 aria-current={i === active ? 'true' : undefined}
               >
                 <span className="fs__track" aria-hidden="true">

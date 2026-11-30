@@ -348,7 +348,7 @@
 .hx-who {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  align-items: end;
+  align-items: start;
   gap: 32px clamp(32px, 6vw, 96px);
   padding: var(--hx-gap) var(--page-gutter);
   background: var(--color-dic-red);
@@ -371,6 +371,17 @@
   line-height: 1.12;
   letter-spacing: -0.01em;
   color: var(--color-white);
+}
+
+/* the lead sentence is set large; the rest reads as ordinary text */
+.hx-who__side p.hx-who__more {
+  max-width: 56ch;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-stretch: normal;
+  font-size: var(--text-lg);
+  line-height: 1.65;
+  letter-spacing: 0;
 }
 
 .hx-who__actions {

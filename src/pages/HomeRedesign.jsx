@@ -163,9 +163,14 @@ function WhoWeAre() {
       <h2 className="hx-display" id="hx-who-heading">Who we are</h2>
       <div className="hx-who__side">
         <p>
-          The Design Innovation Centre at IIT Hyderabad is a research community of faculty, PhD
-          scholars, alumni and project staff working on design for cultural heritage, mobility,
-          learning and sustainability.
+          The Design Innovation Centre at IIT Hyderabad is one of 20 new Design Innovation Centres
+          under the Ministry of Education.
+        </p>
+        <p className="hx-who__more">
+          Based in the Department of Design, we bring designers and engineers together with
+          real-world problems and stakeholders to build creative, entrepreneurial collaboration.
+          We use design to simplify everyday life, and support quality design education and design
+          for sustainability. We believe in learning from the field rather than from theory alone.
         </p>
         <div className="hx-who__actions">
           <Link className="hx-btn hx-btn--light" to="/about">About the Centre <span aria-hidden="true">&rarr;</span></Link>
