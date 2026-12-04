@@ -30,6 +30,8 @@ import '../styles/FilmSlider.css';
 //  • A film's time on screen starts when its moving picture appears, not while
 //    it is still a photograph.
 //  • Reduced motion or data saver: starts paused, thumbnails only.
+//  • A film its owner won't let other sites play (`external`) shows stills and
+//    opens YouTube in a new tab; the full-screen player skips it.
 const SECONDS = 5; // time each film is on screen once its picture is moving
 // A YouTube player draws a large icon over the middle of the picture for its
 // first few seconds (still there at 3.9 s, gone by 4.4 s), so it is only
@@ -58,6 +60,14 @@ const offsetFrom = (i, active, n) => {
 };
 
 const PLAYER_ORIGIN = 'https://www.youtube-nocookie.com';
+const watchUrl = (f) => `https://www.youtube.com/watch?v=${f.id}`;
+const PLAYABLE = FEATURED_FILMS.filter((f) => !f.external); // can play on this site
+
+const PlayMark = () => (
+  <span className="fs__play-mark">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+  </span>
+);
 
 // One silent player. With `play` false it is the next film getting ready: it
 // is already running, unseen, so it can be uncovered the moment its slide comes
@@ -153,7 +163,7 @@ export default function FilmSlider() {
 
   const onScreen = inView && !hidden && !open;
   const running = !paused && onScreen;
-  const ready = calm || gaveUp || liveId === films[active].id;
+  const ready = calm || gaveUp || films[active].external || liveId === films[active].id;
   const advancing = running && ready && !keyboardInside && !hovering;
   // Players exist once the visitor is using the page, until the slider has
   // been out of sight for a while.
@@ -263,6 +273,12 @@ export default function FilmSlider() {
     list.scrollTo({ left: item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
   }, [active, calm]);
 
+  // The full-screen player counts through the playable films only.
+  const theatreGo = useCallback((i) => {
+    const m = PLAYABLE.length;
+    go(films.indexOf(PLAYABLE[((i % m) + m) % m]));
+  }, [films, go]);
+
   // Back to the current film's button (the one that opened the window may have
   // belonged to a film since moved past).
   const closeTheatre = () => {
@@ -351,7 +367,7 @@ export default function FilmSlider() {
             const wantedPlayer = isActive || (reached && (
               (stepsAhead > 0 && stepsAhead <= aheadFor()) || i === last || i === intent
             ));
-            const hasPlayer = loadPlayers && (paused ? isActive && frozen : open ? isActive : wantedPlayer);
+            const hasPlayer = !f.external && loadPlayers && (paused ? isActive && frozen : open ? isActive : wantedPlayer);
             return (
               <div
                 key={f.id}
@@ -378,15 +394,17 @@ export default function FilmSlider() {
                     </div>
                   )}
                   {hasPlayer && <Preview film={f} play={isActive} frozen={frozen} onLive={setLiveId} />}
-                  {isActive && (
-                    // Mouse and touch shortcut for "Watch with sound" below,
-                    // which is the control keyboard and screen readers use.
+                  {/* Mouse and touch shortcut for the red button below, which
+                      is the control keyboard and screen readers use. */}
+                  {isActive && (f.external ? (
+                    <a className="fs__play" href={watchUrl(f)} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" draggable="false">
+                      <PlayMark />
+                    </a>
+                  ) : (
                     <button type="button" className="fs__play" onClick={() => setOpen(true)} tabIndex={-1} aria-hidden="true">
-                      <span className="fs__play-mark">
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                      </span>
+                      <PlayMark />
                     </button>
-                  )}
+                  ))}
                 </div>
 
                 {isActive ? (
@@ -396,9 +414,15 @@ export default function FilmSlider() {
                       <p className="fs__meta">{f.area}</p>
                     </div>
                     <div className="fs__actions">
-                      <button type="button" className="fs__btn fs__btn--red" onClick={() => setOpen(true)}>
-                        Watch with sound<span className="sr-only">: {f.title}</span>
-                      </button>
+                      {f.external ? (
+                        <a className="fs__btn fs__btn--red" href={watchUrl(f)} target="_blank" rel="noopener noreferrer">
+                          Watch on YouTube<span className="sr-only">: {f.title} (opens in a new tab)</span>
+                        </a>
+                      ) : (
+                        <button type="button" className="fs__btn fs__btn--red" onClick={() => setOpen(true)}>
+                          Watch with sound<span className="sr-only">: {f.title}</span>
+                        </button>
+                      )}
                       <Link className="fs__btn" to={f.to}>
                         {f.cta}<span className="sr-only">: {f.title}</span>
                       </Link>
@@ -466,7 +490,7 @@ export default function FilmSlider() {
       </p>
 
       {/* It shows the slider's current film, so closing returns to the one just watched. */}
-      {open && <FilmTheatre films={films} index={active} onIndex={go} onClose={closeTheatre} coverOf={coverOf} />}
+      {open && <FilmTheatre films={PLAYABLE} index={PLAYABLE.indexOf(current)} onIndex={theatreGo} onClose={closeTheatre} coverOf={coverOf} />}
     </section>
   );
 }

@@ -142,6 +142,13 @@ export default function HomeHero() {
             </svg>
           </button>
         </div>
+        {/* Phones only (HomeHero.css): the main sections, which are otherwise
+            behind the menu button. */}
+        <nav className="hh__quick" aria-label="Quick links">
+          <Link to="/research">Research</Link>
+          <Link to="/projects">Projects</Link>
+          <Link to="/people">People</Link>
+        </nav>
       </div>
     </section>
   );

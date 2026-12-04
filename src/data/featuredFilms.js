@@ -8,6 +8,8 @@
 //   cover   which of those frames stands for the film (else YouTube's
 //           thumbnail)
 //   to      the page about that work
+//   external  the owner doesn't allow the video to play on other websites
+//           (YouTube error 101/150): the slide shows stills and opens YouTube
 export const FEATURED_FILMS = [
   { id: 'JVgO6pTn4jA', short: 'The Centre', title: 'Design Innovation Centre', area: 'The Centre', start: 34, to: '/about', cta: 'About the Centre' },
   { id: '_jiQ5xb13pE', short: 'Ramappa', title: 'Ramappa Project', area: 'Cultural heritage', start: 12, to: '/projects/telangana-cultural-heritage', cta: 'View project' },
@@ -20,4 +22,7 @@ export const FEATURED_FILMS = [
   { id: '7LqdRq2ODTQ', short: 'On Doordarshan', title: 'Heritage Preservation: Ramappa Temple', area: 'Featured on Doordarshan (DD News)', start: 171, from: 171, stills: [2, 3], cover: 2, to: '/projects/telangana-cultural-heritage', cta: 'View project' },
   // DD News, "NextGen Bharat": solar cooker, then aquaponics
   { id: '34m0rW9ksKc', short: 'Solar Cooker', title: 'Solar Cooker & Soilless Farming', area: 'DD News', start: 28, from: 28, stills: [2, 3], cover: 2, to: '/news/iit-hyderabad-students-sunlight-fish-waste', cta: 'Read the news' },
+  // ETV Telangana, "Yuva" (in Telugu): the solar cooker. ETV blocks playback
+  // on other sites; remove `external` if that changes.
+  { id: '0ZaFamsr1iA', short: 'On ETV', title: 'Solar Cooker for Migrant Workers', area: 'Featured on ETV Telangana (Telugu)', external: true, stills: [2, 3], cover: 2, to: '/news/iit-hyderabad-students-sunlight-fish-waste', cta: 'Read the news' },
 ];

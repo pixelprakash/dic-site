@@ -85,8 +85,13 @@
 }
 
 .hh__name,
-.hh__actions {
+.hh__actions,
+.hh__quick {
   position: relative;
+}
+
+.hh__quick {
+  display: none;
 }
 
 .hh__title {
@@ -168,7 +173,7 @@
   color: var(--color-dic-red-text-safe);
 }
 
-.hh :is(.hh__link, .hh__toggle, .hh__sub a):focus-visible {
+.hh :is(.hh__link, .hh__toggle, .hh__sub a, .hh__quick a):focus-visible {
   outline: 3px solid var(--color-white);
   outline-offset: 3px;
 }
@@ -178,7 +183,7 @@
   position: relative;
   z-index: 1;
   margin-top: calc(100vh - var(--hh-nav-h));
-  margin-top: calc(100svh - var(--hh-nav-h));
+  margin-top: calc(100svh - var(--hh-nav-h) - var(--hh-peek, 0px));
   background: var(--color-cream);
 }
 
@@ -250,3 +255,130 @@
     max-width: 9ch;
   }
 }
+
+/* Phones and upright tablets. Top to bottom: the film, the name in the middle
+   of the red, then the buttons and a row of section links within thumb reach. */
+@media (max-width: 900px) and (max-aspect-ratio: 1/1) {
+  /* A lighter copy of the footage behind the red, so the multiply reads as the
+     brand red rather than a muddy brown. It can never go lighter than the
+     plain red. */
+  .hh__backdrop {
+    filter: blur(26px) saturate(1.15) brightness(1.9);
+  }
+
+  /* if a screen is ever too short, spill off the bottom, never up under the bar */
+  .hh {
+    justify-content: flex-start;
+  }
+
+  .hh__band {
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 0;
+    padding: 16px var(--page-gutter) 0;
+  }
+
+  .hh__name {
+    margin-block: auto;
+  }
+
+  .hh__title {
+    font-size: clamp(2.5rem, min(18vw, 7.9svh), 6rem);
+    line-height: 0.92;
+  }
+
+  /* 19px bold: counts as large text, as the red needs (see .hh__sub above) */
+  .hh__sub {
+    margin-top: 10px;
+    font-size: 1.1875rem;
+  }
+
+  .hh__actions {
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .hh__link {
+    flex: 1;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 0 18px;
+    font-size: 1.1875rem;
+  }
+
+  .hh__toggle {
+    flex: none;
+    width: 52px;
+    height: 52px;
+  }
+
+  .hh__quick {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 16px calc(-1 * var(--page-gutter)) 0;
+    border-top: 1px solid rgb(255 255 255 / 0.45);
+  }
+
+  .hh__quick a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    color: var(--color-white);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1875rem;
+  }
+
+  .hh__quick a + a {
+    border-left: 1px solid rgb(255 255 255 / 0.45);
+  }
+
+  .hh__quick a:active {
+    background: rgb(0 0 0 / 0.2);
+  }
+
+  /* the row runs edge to edge, so its focus ring goes inside */
+  .hh .hh__quick a:focus-visible {
+    outline-offset: -5px;
+  }
+}
+
+/* Where there is height to spare, the hero stops a little short of the bottom
+   so the next section's heading shows: there is more below. */
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) and (min-height: 750px) {
+  :root {
+    --hh-peek: 92px;
+  }
+
+  .hh {
+    bottom: var(--hh-peek);
+  }
+}
+
+/* Very short upright screens (a small phone with the browser's bars showing):
+   no room for the section links, which the menu still has. */
+@media (max-width: 900px) and (max-aspect-ratio: 1/1) and (max-height: 559px) {
+  .hh__quick {
+    display: none;
+  }
+
+  .hh__band {
+    padding-bottom: 16px;
+  }
+}
+
+/* On the home screen the logo tile sits inside the bar on phones, so it does
+   not hang over the film. */
+@media (max-width: 768px) {
+  html[data-design='a'] .navbar--hero .navbar__logo {
+    align-self: center;
+    margin-top: 0;
+    padding: 5px 10px;
+  }
+
+  html[data-design='a'] .navbar--hero .navbar__logo img {
+    height: 38px;
+  }
+}
+
