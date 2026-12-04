@@ -332,14 +332,17 @@ export const NAV_LINKS = [
     //   },
     // },
   },
-  {
-    label: "Practices",
-    path: "/practices",
-  },
-  {
-    label: "DIC Nodal",
-    path: "/nodal",
-  },
+  // PARKED: Practices and DIC Nodal. To bring them back, un-comment these two
+  // items and every other block marked "PARKED: Practices / DIC Nodal"
+  // (App.jsx, data/seoData.js, pages/About.jsx, and the search entries below).
+  // {
+  //   label: "Practices",
+  //   path: "/practices",
+  // },
+  // {
+  //   label: "DIC Nodal",
+  //   path: "/nodal",
+  // },
   // "All India DIC Meet 26" nav item — parked for now (route + page are parked
   // too, see App.jsx). Un-comment to bring it back.
   // {
@@ -599,23 +602,24 @@ export function buildSearchIndex(live = {}) {
     category: "Conference",
   })),
 
-  ...centres.map((c) => ({
-    id: `centre-${c.code}`,
-    title: c.name,
-    desc: c.note,
-    path: "/nodal",
-    hash: "#network",
-    category: "Nodal Network",
-  })),
-
-  ...events.map((e, i) => ({
-    id: `nodal-event-${i}`,
-    title: e.title,
-    desc: e.desc,
-    path: "/nodal",
-    hash: "#events",
-    category: "Nodal Event",
-  })),
+  // PARKED: DIC Nodal
+  // ...centres.map((c) => ({
+  //   id: `centre-${c.code}`,
+  //   title: c.name,
+  //   desc: c.note,
+  //   path: "/nodal",
+  //   hash: "#network",
+  //   category: "Nodal Network",
+  // })),
+// 
+  // ...events.map((e, i) => ({
+  //   id: `nodal-event-${i}`,
+  //   title: e.title,
+  //   desc: e.desc,
+  //   path: "/nodal",
+  //   hash: "#events",
+  //   category: "Nodal Event",
+  // })),
   ];
 }
 

@@ -29,6 +29,9 @@ export default function Conferences() {
             <a className="conference-card" href={c.path} target="_blank" rel="noopener noreferrer" key={c.id}>
               <h2>{c.title}</h2>
               <p>{c.tagline}</p>
+              {c.description?.map((text) => (
+                <p className="conference-card__more" key={text}>{text}</p>
+              ))}
               <span className="conference-card__cta">
                 Visit website
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

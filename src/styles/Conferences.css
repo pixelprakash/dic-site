@@ -54,3 +54,21 @@
 .conference-card__cta svg {
   transition: transform 0.25s var(--ease-out);
 }
+
+/* A card with a fuller description: paragraphs sit together and the link keeps
+   to the foot of the card. */
+.conference-card p {
+  flex: none;
+  margin-bottom: var(--space-3);
+}
+
+.conference-card__cta {
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+@media (min-width: 900px) {
+  .conference-card:has(.conference-card__more) {
+    grid-column: span 2;
+  }
+}

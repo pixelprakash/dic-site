@@ -38,7 +38,8 @@ const Research = lazyPage(() => import('./pages/Research'));
 const Projects = lazyPage(() => import('./pages/Projects'));
 const Education = lazyPage(() => import('./pages/Education'));
 const Contact = lazyPage(() => import('./pages/Contact'));
-const Nodal = lazyPage(() => import('./pages/Nodal'));
+// PARKED: Practices / DIC Nodal
+// const Nodal = lazyPage(() => import('./pages/Nodal'));
 // All India DIC Meet '26 page — parked for now (pages/AllIndiaDicMeet26.jsx is
 // kept). Un-comment this import, the <Route> below and the nav item in
 // data/siteData.js to bring it back.
@@ -56,7 +57,8 @@ const BlogDetail = lazyPage(() => import('./pages/BlogDetail'));
 const WikiThesisBlog = lazyPage(() => import('./pages/WikiThesisBlog'));
 const NaturalIntelligenceBlog = lazyPage(() => import('./pages/NaturalIntelligenceBlog'));
 const BlogPost = lazyPage(() => import('./pages/BlogPost'));
-const Practices = lazyPage(() => import('./pages/Practices'));
+// PARKED: Practices / DIC Nodal
+// const Practices = lazyPage(() => import('./pages/Practices'));
 
 // Every address on the site. The DIC Meet '26 page is parked (see its import
 // above): add ['/all-india-dic-meet-26', AllIndiaDicMeet26] to bring it back.
@@ -71,10 +73,10 @@ const PAGE_ROUTES = [
   ['/projects/:slug', ProjectDetail],
   ['/education', Education],
   ['/contact', Contact],
-  ['/practices', Practices],
+  // ['/practices', Practices], // PARKED
   ['/news', News],
   ['/news/:slug', NewsPost],
-  ['/nodal', Nodal],
+  // ['/nodal', Nodal], // PARKED
   ['/conferences', Conferences],
   ['/conferences/fourth-all-india-dic-meet', FourthDicMeet],
   ['/events', Events],
@@ -99,7 +101,7 @@ export function preloadRoute(pathname) {
 // Once the first page has loaded and the browser is idle, quietly fetch the
 // main sections' code, so clicking through the navbar swaps pages instantly
 // instead of showing the loader while each one downloads.
-const PREFETCH = [People, Research, Projects, Education, Nodal, News, Contact];
+const PREFETCH = [People, Research, Projects, Education, News, Contact]; // + Nodal when un-parked
 function usePrefetchRoutes() {
   useEffect(() => {
     const run = () => PREFETCH.forEach((Page) => Page.preload().catch(() => {}));
@@ -125,7 +127,7 @@ const PAGE_TITLES = {
   // NAV_LINKS spread above, which only maps each top-level item's path.
   '/conferences': 'DIC Hosted Conferences — DIC · IITH',
   '/conferences/fourth-all-india-dic-meet': 'Fourth All India DIC Meet — DIC · IITH',
-  '/practices': 'DIC Practices — DIC · IITH',
+  // '/practices': 'DIC Practices — DIC · IITH', // PARKED
   '/news': 'News & Updates — DIC · IITH',
   '/events': 'Events — DIC · IITH',
   '/workshops': 'Workshops — DIC · IITH',
@@ -133,9 +135,9 @@ const PAGE_TITLES = {
   '/blogs/reimagining-formative-assessment-art-education': 'Reimagining Formative Assessment in Art Education — DIC · IITH',
   '/blogs/wiki-thesis-research-assessment-ai': "Time for the 'Wiki-Thesis' — DIC · IITH",
   '/blogs/how-intelligent-are-we-about-natural-intelligence': 'How Intelligent Are We About Our Natural Intelligence? — DIC · IITH',
-  // Overrides the generic templated title the spread above gives '/nodal' —
-  // this one needs to come last to win.
-  '/nodal': 'DIC Nodal — India’s National Design Innovation Network',
+  // PARKED: DIC Nodal. It overrides the templated title the spread above gives
+  // '/nodal', so it must come last to win.
+  // '/nodal': 'DIC Nodal — India’s National Design Innovation Network',
 };
 
 const PEOPLE_PREFIX = '/people/';

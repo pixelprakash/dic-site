@@ -64,6 +64,12 @@ meet.ld.push({
   organizer: centre, description: meet.description,
 });
 
+pages.find((p) => p.path === '/conferences').ld.push({
+  '@context': 'https://schema.org', '@type': 'Event', name: '6th Mobile Studies Congress',
+  startDate: '2026-08-21', endDate: '2026-08-23', url: 'https://www.6thmobilestudiescongress.org',
+  location: { '@type': 'Place', name: 'IIT Hyderabad', address: ORGANIZATION_LD.address },
+});
+
 for (const p of pages.filter((x) => x.section === 'Articles')) {
   p.ld.push({
     '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title.replace(/ — DIC · IITH$/, ''),

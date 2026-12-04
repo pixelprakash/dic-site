@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useReveal } from '../hooks/useReveal';
 import { DIC_LAB_FACILITIES } from '../data/siteData';
-import { NODAL_SEALS } from '../data/nodalData';
+// PARKED: DIC Nodal
+// import { NODAL_SEALS } from '../data/nodalData';
 import '../styles/About.css';
 
 // Lab & Facilities "Capabilities" copy — from the Fifth All India DIC Meet 2025
@@ -31,7 +32,8 @@ const EXPLORE = [
   { to: '/research', label: 'Research', text: 'Studies and publications from the Centre.' },
   { to: '/projects', label: 'Projects', text: 'Products and programmes delivered across heritage, mobility and education.' },
   { to: '/people', label: 'People', text: 'Faculty, scholars, project staff and alumni.' },
-  { to: '/nodal', label: 'DIC Nodal', text: 'The national network: nodes, events, and how to join.' },
+  // PARKED: DIC Nodal
+  // { to: '/nodal', label: 'DIC Nodal', text: 'The national network: nodes, events, and how to join.' },
 ];
 
 export default function About() {
@@ -73,12 +75,14 @@ export default function About() {
               The Centre builds its projects in-house, from first prototype to full-scale exhibit,
               in its own <a className="about-netlink" href="#lab">fabrication and mixed-reality lab</a>.
             </p>
+            {/* PARKED: DIC Nodal (also restore the NODAL_SEALS import)
             <p>
               The Centre is also the Nodal Centre for the National DIC Network:{' '}
               {NODAL_SEALS[0].value} DIC hubs at IITs, IISc, SPA and universities, linked to{' '}
               {NODAL_SEALS[1].value} spoke institutions across India.{' '}
               <Link className="about-netlink" to="/nodal">Explore the DIC network &rarr;</Link>
             </p>
+            */}
             <ul className="about-explore">
               {EXPLORE.map((e) => (
                 <li key={e.to}>

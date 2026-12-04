@@ -3,7 +3,7 @@ import { MEMBER_CATEGORIES, MEMBERS } from '../data/peopleData';
 import { PROJECTS } from '../data/projectsData';
 import { RESEARCH_PROJECTS } from '../data/researchProjectsData';
 import { BLOG_POSTS } from '../data/blogsData';
-import { CONFERENCES } from '../data/conferencesData';
+import { CONFERENCES, CONFERENCE_DETAILS } from '../data/conferencesData';
 import { CENTRES, EVENTS as NODAL_EVENTS } from '../data/nodalData';
 import { COLLABORATORS, TESTIMONIALS } from '../data/siteData';
 import { NEWS_POSTS } from '../data/newsData';
@@ -322,7 +322,8 @@ export const mapConferences = (rows) =>
 
 export const useConferences = () => {
   const { data, loading, live } = useCms('conferences', CONFERENCES_QUERY, mapConferences, CONFERENCES);
-  return { conferences: data, loading, live };
+  const conferences = useMemo(() => data.map((c) => ({ ...c, ...CONFERENCE_DETAILS[c.id] })), [data]);
+  return { conferences, loading, live };
 };
 
 /* ── DIC Nodal ── */

@@ -18,7 +18,7 @@ export const ROUTE_META = {
   '/': {
     title: 'DIC · IITH — Design Innovation Centre, IIT Hyderabad',
     description:
-      'Design Innovation Centre at IIT Hyderabad: interdisciplinary design research across cultural heritage, autonomous mobility, immersive education and sustainable innovation. Also home to DIC Nodal, India’s national network of Design Innovation Centres.',
+      'Design Innovation Centre at IIT Hyderabad: interdisciplinary design research across cultural heritage, autonomous mobility, immersive education and sustainable innovation.',
   },
   '/about': {
     title: 'About DIC — DIC · IITH',
@@ -45,16 +45,17 @@ export const ROUTE_META = {
     description:
       'Courses, workshops and impact at the Design Innovation Centre, IIT Hyderabad: 4,688 students enrolled in DIC courses and 214 workshops across design thinking and the creative arts.',
   },
-  '/practices': {
-    title: 'DIC Practices — DIC · IITH',
-    description:
-      'Five practices through which the DIC hub works with schools, colleges and governments: immersions at IIT Hyderabad, DICs in government schools, HCD Labs, design education centres and universal design.',
-  },
-  '/nodal': {
-    title: 'DIC Nodal — India’s National Design Innovation Network',
-    description:
-      'DIC Nodal, India’s national network of Design Innovation Centres under the Ministry of Education: 20 DIC hubs, 64 spoke institutions, a directory of nodes, events across the network and how to join.',
-  },
+  // PARKED: Practices / DIC Nodal
+  // '/practices': {
+  //   title: 'DIC Practices — DIC · IITH',
+  //   description:
+  //     'Five practices through which the DIC hub works with schools, colleges and governments: immersions at IIT Hyderabad, DICs in government schools, HCD Labs, design education centres and universal design.',
+  // },
+  // '/nodal': {
+  //   title: 'DIC Nodal — India’s National Design Innovation Network',
+  //   description:
+  //     'DIC Nodal, India’s national network of Design Innovation Centres under the Ministry of Education: 20 DIC hubs, 64 spoke institutions, a directory of nodes, events across the network and how to join.',
+  // },
   '/contact': {
     title: 'Contact — DIC · IITH',
     description:
