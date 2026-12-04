@@ -371,67 +371,11 @@
 /* the index scrolls, so its focus ring is drawn inside */
 .fs .fs__tab:focus-visible { outline-offset: -2px; }
 
-/* ── Full film ── */
-.fs__dialog {
-  width: min(96vw, 1200px, calc((92vh - 56px) * 16 / 9));
-  max-width: none;
-  margin: auto; /* the site-wide margin reset would pin it to the top */
-  padding: 0;
-  border: 0;
-  background: #000;
-  color: #fff;
-}
-
-.fs__dialog::backdrop { background: rgba(0, 0, 0, 0.88); }
-
-.fs__dialog-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  padding: 6px 6px 6px 16px;
-}
-
-.fs__dialog-bar p {
-  flex: 1 1 12rem;
-  margin: 0;
-  color: #fff;
-  font-weight: 600;
-}
-
-.fs__dialog-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  color: #fff;
-  font-weight: 600;
-}
-
-.fs__dialog-link:hover { color: #fff; }
-
-.fs__dialog-bar button {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  background: transparent;
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.fs__dialog iframe {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
-}
-
 /* ── Tablet and up ── */
 @media (min-width: 760px) {
-  /* never taller than the screen can show along with its caption and index */
-  .fs { --fs-w: min(58vw, 1040px, max(500px, calc((100vh - 464px) * 16 / 9))); }
+  /* As large as the screen allows: scrolled to, the film, its caption and the
+     index fit under the navbar together. */
+  .fs { --fs-w: min(72vw, 1360px, max(500px, calc((100vh - 290px) * 16 / 9))); }
 
   .fs__head {
     grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);

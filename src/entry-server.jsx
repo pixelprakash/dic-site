@@ -4,7 +4,7 @@ import { StaticRouter } from 'react-router-dom/server';
 import { AppShell, preloadRoute } from './App';
 import { requested } from './lib/cms';
 
-export { fetchAll } from './lib/cms';
+export { fetchAll, withCodeNews } from './lib/cms';
 
 export async function render(path) {
   await preloadRoute(path);

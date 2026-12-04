@@ -365,3 +365,10 @@
   .ns-row-thumb { width: 88px; }
   .nw-open-item { flex-direction: column; align-items: flex-start; }
 }
+
+/* Long headlines: smaller and wider than the display size, on any design. */
+html .page-header h1.title--long {
+  max-width: 26ch;
+  font-size: clamp(1.875rem, 4vw, 3.5rem);
+  line-height: 1.02;
+}

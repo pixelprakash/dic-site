@@ -58,7 +58,8 @@ export default function NewsPost() {
     <>
       <div className="page-header">
         <div className="page-header__accent" />
-        <h1>{heading}</h1>
+        {/* a news headline can run to a full sentence: step it down */}
+        <h1 className={heading.length > 55 ? 'title--long' : undefined}>{heading}</h1>
         <p>{[post.topic, fmtDate(post.date)].filter(Boolean).join(' · ')}</p>
       </div>
 

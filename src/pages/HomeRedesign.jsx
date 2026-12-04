@@ -78,7 +78,7 @@ function NewsRow() {
             <li key={p.id}>
               <Link className="hx-news__card" to={newsPath(p)}>
                 {img ? (
-                  <img className="hx-news__img" src={img.thumb} alt="" loading="lazy" decoding="async" />
+                  <img className="hx-news__img" src={img.thumb} alt="" loading="lazy" decoding="async" style={img.focus ? { objectPosition: img.focus } : undefined} />
                 ) : (
                   <span className="hx-news__img hx-news__img--blank" aria-hidden="true" />
                 )}

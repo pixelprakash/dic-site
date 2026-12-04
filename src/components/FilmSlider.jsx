@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FEATURED_FILMS } from '../data/featuredFilms';
+import FilmTheatre from './FilmTheatre';
 import '../styles/FilmSlider.css';
 
 // Home page film slider (after papernewyork.com): the current film large in the
@@ -15,7 +16,7 @@ import '../styles/FilmSlider.css';
 //  • It never moves while someone is about to act: it holds while the mouse is
 //    on the film, its caption, the arrows or the index, and while a keyboard
 //    user is inside it.
-//  • The index under the film names all seven, so the range is visible at a
+//  • The index under the film names them all, so the range is visible at a
 //    glance and any film is one click away.
 //  • Pause freezes the picture and the timer (WCAG 2.2.2); off screen, in a
 //    background tab or behind the full film it stops altogether.
@@ -40,10 +41,12 @@ const aheadFor = () => (typeof window !== 'undefined' && window.innerWidth >= 90
 const GIVE_UP_MS = 7000; // no picture by then (YouTube blocked or slow): carry on with stills
 const LINGER_MS = 20000; // how long players are kept after the slider leaves the screen
 
-const thumb = (id) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
 // Three frames YouTube takes from inside each film (about a quarter, half and
 // three quarters of the way through).
-const stills = (id) => [1, 2, 3].map((k) => `https://i.ytimg.com/vi/${id}/maxres${k}.jpg`);
+const frameUrl = (id, k) => `https://i.ytimg.com/vi/${id}/maxres${k}.jpg`;
+const stills = (f) => (f.stills || [1, 2, 3]).map((k) => frameUrl(f.id, k));
+const coverOf = (f) =>
+  f.cover ? frameUrl(f.id, f.cover) : `https://i.ytimg.com/vi/${f.id}/maxresdefault.jpg`;
 const previewUrl = (f) =>
   `https://www.youtube-nocookie.com/embed/${f.id}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&start=${f.start}`;
 
@@ -142,9 +145,8 @@ export default function FilmSlider() {
   const [liveId, setLiveId] = useState(null); // film whose moving picture is showing
   const [gaveUp, setGaveUp] = useState(false);
   const [intent, setIntent] = useState(null); // film the visitor is pointing at
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(false); // the full-film window
   const rootRef = useRef(null);
-  const dialogRef = useRef(null);
   const dragX = useRef(null);
   const dragged = useRef(false);
   const indexRef = useRef(null);
@@ -155,7 +157,7 @@ export default function FilmSlider() {
   const advancing = running && ready && !keyboardInside && !hovering;
   // Players exist once the visitor is using the page, until the slider has
   // been out of sight for a while.
-  const loadPlayers = !calm && !hidden && !open && (onScreen || (engaged && nearby));
+  const loadPlayers = !calm && !hidden && (open || onScreen || (engaged && nearby));
   const go = useCallback((i) => {
     const target = ((i % n) + n) % n;
     setSlide((s) => (s.active === target ? s : { active: target, last: s.active }));
@@ -252,16 +254,6 @@ export default function FilmSlider() {
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
-  // The full film is modal: hold the page still behind it.
-  useEffect(() => {
-    const d = dialogRef.current;
-    if (!open || !d) return undefined;
-    if (!d.open) d.showModal();
-    const before = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
-    return () => { document.documentElement.style.overflow = before; };
-  }, [open]);
-
   // On narrow screens the index scrolls sideways: keep the current film in view
   // (moving only the index, never the page).
   useEffect(() => {
@@ -270,6 +262,15 @@ export default function FilmSlider() {
     if (!list || !item || list.scrollWidth <= list.clientWidth) return;
     list.scrollTo({ left: item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
   }, [active, calm]);
+
+  // Back to the current film's button (the one that opened the window may have
+  // belonged to a film since moved past).
+  const closeTheatre = () => {
+    setOpen(false);
+    window.requestAnimationFrame(() => {
+      rootRef.current?.querySelector('.fs__slide[data-pos="0"] .fs__btn--red')?.focus({ preventScroll: true });
+    });
+  };
 
   const togglePause = () => {
     setHeldId(paused ? null : films[active].id);
@@ -323,7 +324,7 @@ export default function FilmSlider() {
       <div className="fs__head">
         <h2 className="hx-display" id="fs-heading">Our works</h2>
         <div className="fs__intro">
-          <p>Heritage, craft, air mobility, virtual museums and the national DIC network.</p>
+          <p>Heritage, craft, air mobility, sustainable design, virtual museums and the national DIC network.</p>
           <Link className="fs__all" to="/projects">
             All projects <span aria-hidden="true">&rarr;</span>
           </Link>
@@ -350,7 +351,7 @@ export default function FilmSlider() {
             const wantedPlayer = isActive || (reached && (
               (stepsAhead > 0 && stepsAhead <= aheadFor()) || i === last || i === intent
             ));
-            const hasPlayer = loadPlayers && (paused ? isActive && frozen : wantedPlayer);
+            const hasPlayer = loadPlayers && (paused ? isActive && frozen : open ? isActive : wantedPlayer);
             return (
               <div
                 key={f.id}
@@ -365,13 +366,13 @@ export default function FilmSlider() {
                   {/* Only the three cards that can be seen, and not before they
                       are needed: all seven together are over a megabyte. */}
                   {Math.abs(d) <= 1 && (engaged || inView || seen.current) && (
-                    <img src={f.poster || thumb(f.id)} alt="" width="1280" height="720" decoding="async" draggable="false" />
+                    <img src={coverOf(f)} alt="" width="1280" height="720" decoding="async" draggable="false" />
                   )}
                   {/* Until the video is ready, frames from inside the film cut from
                       one to the next, so the slide is moving from the first moment. */}
                   {isActive && engaged && !paused && !calm && liveId !== f.id && (
                     <div className="fs__montage" aria-hidden="true">
-                      {stills(f.id).map((src) => (
+                      {stills(f).map((src) => (
                         <img key={src} src={src} alt="" decoding="async" draggable="false" />
                       ))}
                     </div>
@@ -380,7 +381,7 @@ export default function FilmSlider() {
                   {isActive && (
                     // Mouse and touch shortcut for "Watch with sound" below,
                     // which is the control keyboard and screen readers use.
-                    <button type="button" className="fs__play" onClick={() => setOpen(f)} tabIndex={-1} aria-hidden="true">
+                    <button type="button" className="fs__play" onClick={() => setOpen(true)} tabIndex={-1} aria-hidden="true">
                       <span className="fs__play-mark">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                       </span>
@@ -395,7 +396,7 @@ export default function FilmSlider() {
                       <p className="fs__meta">{f.area}</p>
                     </div>
                     <div className="fs__actions">
-                      <button type="button" className="fs__btn fs__btn--red" onClick={() => setOpen(f)}>
+                      <button type="button" className="fs__btn fs__btn--red" onClick={() => setOpen(true)}>
                         Watch with sound<span className="sr-only">: {f.title}</span>
                       </button>
                       <Link className="fs__btn" to={f.to}>
@@ -464,30 +465,8 @@ export default function FilmSlider() {
         Film {active + 1} of {n}: {current.title}
       </p>
 
-      {open && (
-        <dialog
-          ref={dialogRef}
-          className="fs__dialog"
-          aria-label={open.title}
-          onClose={() => setOpen(null)}
-          onClick={(e) => { if (e.target === dialogRef.current) dialogRef.current.close(); }}
-        >
-          <div className="fs__dialog-bar">
-            <p>{open.title}</p>
-            <Link className="fs__dialog-link" to={open.to} onClick={() => dialogRef.current.close()}>
-              {open.cta} <span aria-hidden="true">&rarr;</span>
-            </Link>
-            <button type="button" onClick={() => dialogRef.current.close()}>Close</button>
-          </div>
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${open.id}?autoplay=1&rel=0`}
-            title={open.title}
-            allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
-        </dialog>
-      )}
+      {/* It shows the slider's current film, so closing returns to the one just watched. */}
+      {open && <FilmTheatre films={films} index={active} onIndex={go} onClose={closeTheatre} coverOf={coverOf} />}
     </section>
   );
 }

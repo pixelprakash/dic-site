@@ -14,6 +14,7 @@
   position: fixed;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -21,46 +22,57 @@
   color: var(--color-white);
 }
 
-/* The film starts under the navbar, so the bar hides none of the picture. */
-.hh__media {
+/* The same footage, blurred, over everything below the navbar: no black or
+   empty space shows round the film, and the band has picture to blend with. */
+.hh__backdrop {
   position: absolute;
   inset: var(--hh-nav-h) 0 0;
-  overflow: hidden;
-  /* the film's first frame; the video lies over it, clear until it has one */
-  background: url('/videos/hero/lab-v1-wide.webp') center top / cover no-repeat;
+  width: 100%;
+  height: calc(100% - var(--hh-nav-h));
+  background: url('/videos/hero/reel-v1.webp') center / cover no-repeat;
+  object-fit: cover;
+  filter: blur(26px) saturate(1.15);
+  transform: scale(1.12); /* keeps the blur's soft edge off screen */
 }
 
-/* upright screens get the tall cut (see HomeHero.jsx) */
-@media (max-aspect-ratio: 3/4) {
-  .hh__media {
-    background-image: url('/videos/hero/lab-v1-tall.webp');
-    background-position: center;
-  }
-
-  .hh .hh__video {
-    object-position: center;
-  }
+/* The film takes the room between the navbar and the band. */
+.hh__media {
+  position: relative;
+  container-type: size;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  margin-top: var(--hh-nav-h);
 }
 
+/* Fills that room as far as its captions allow: at most a sliver is trimmed
+   from the top and bottom, and next to nothing from the sides, where captions
+   start close to the edge. Past that the blurred backdrop shows round it.
+   2.112 is the film's own shape. */
 .hh__video {
   display: block;
-  width: 100%;
-  height: 100%;
+  flex: none;
+  width: min(100cqw, 100cqh * 2.112 * 1.08);
+  height: min(100cqh, 100cqw / 2.112 * 1.015);
   object-fit: cover;
-  object-position: center top;
 }
 
-/* The band: multiply lets the footage show through in deeper reds. It can only
-   darken the red, so white on it never drops below plain red's 4.08:1.
+/* The band. Its red is a layer of its own that multiplies with the picture
+   behind it, which shows through in deeper reds; the name and
+   buttons on it stay solid. Multiply can only darken the red, so white on it
+   never drops below plain red's 4.08:1.
    Don't give .hh__band a z-index, opacity or transform: any of them would cut
    its colour off from the video and the blend would stop. */
 .hh__band {
   position: relative;
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 20px 40px;
-  padding: clamp(22px, 3.6vh, 38px) var(--page-gutter) clamp(24px, 4.2vh, 44px);
+  padding: clamp(16px, 2.6vh, 30px) var(--page-gutter) clamp(18px, 3vh, 34px);
 }
 
 .hh__band::before {
@@ -83,7 +95,7 @@
   font-weight: 800;
   font-stretch: 75%;
   font-style: normal;
-  font-size: clamp(2.75rem, min(5.6vw, 11vh), 5.5rem);
+  font-size: clamp(2.5rem, min(4.6vw, 8.5vh), 4.5rem);
   line-height: 0.95;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -93,7 +105,7 @@
 /* bold and at least 18.66px: as "large text" it needs 3:1, which plain brand
    red (4.08:1, the lightest the band can be) always meets */
 .hh__sub {
-  margin: 10px 0 0;
+  margin: 6px 0 0;
   font-family: var(--font-body);
   font-weight: 700;
   font-size: var(--text-lg);
@@ -178,8 +190,25 @@
   }
 }
 
-/* Narrow screens: name above, actions below. */
-@media (max-width: 900px) {
+/* Short screens (a phone held sideways): a slimmer band, to leave the film room. */
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  .hh__band {
+    gap: 16px;
+    padding-block: 10px 12px;
+  }
+
+  .hh__title {
+    font-size: 2.125rem;
+  }
+
+  .hh__sub {
+    margin-top: 2px;
+    font-size: 1.1875rem;
+  }
+}
+
+/* Narrow upright screens: name above, actions below. */
+@media (max-width: 900px) and (max-aspect-ratio: 1/1) {
   .hh__band {
     flex-direction: column;
     align-items: flex-start;
@@ -200,14 +229,24 @@
   }
 }
 
-/* a narrow window that still gets the wide cut shows a slice of it: keep the
-   faces in the slice */
-@media (max-width: 720px) and (min-aspect-ratio: 3/4) {
+/* Upright screens: the film at its own shape across the top, and the red panel
+   takes the rest. */
+@media (max-aspect-ratio: 1/1) {
   .hh__media {
-    background-position: 60% top;
+    flex: none;
+    aspect-ratio: 1280 / 606;
   }
 
-  .hh__video {
-    object-position: 60% center;
+  .hh__band {
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 22px;
+  }
+
+  .hh__title {
+    font-size: clamp(3rem, 13vw, 6rem);
+    max-width: 9ch;
   }
 }

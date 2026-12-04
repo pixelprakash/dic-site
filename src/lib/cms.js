@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MEMBER_CATEGORIES, MEMBERS } from '../data/peopleData';
 import { PROJECTS } from '../data/projectsData';
 import { RESEARCH_PROJECTS } from '../data/researchProjectsData';
@@ -6,6 +6,7 @@ import { BLOG_POSTS } from '../data/blogsData';
 import { CONFERENCES } from '../data/conferencesData';
 import { CENTRES, EVENTS as NODAL_EVENTS } from '../data/nodalData';
 import { COLLABORATORS, TESTIMONIALS } from '../data/siteData';
+import { NEWS_POSTS } from '../data/newsData';
 
 // Content comes from Sanity (the studio in /studio, deployed separately).
 // Reading is public — the project id below is not a secret, and no token is
@@ -414,7 +415,23 @@ export const mapFeed = (rows) =>
       })),
   }));
 
-export const useFeed = () => useCms('feed', FEED_QUERY, mapFeed, []);
+/* CMS posts together with the ones kept in the code (data/newsData.js):
+   pinned first, then newest first. */
+export function withCodeNews(cmsPosts) {
+  const added = NEWS_POSTS.filter(
+    (own) => !cmsPosts.some((p) => p.slug === own.slug || (p.url && p.url === own.url)),
+  );
+  return [...cmsPosts, ...added].sort(
+    (a, b) => Number(b.pinned) - Number(a.pinned) || Date.parse(b.date) - Date.parse(a.date),
+  );
+}
+
+export function useFeed() {
+  const answer = useCms('feed', FEED_QUERY, mapFeed, []);
+  const data = useMemo(() => withCodeNews(answer.data), [answer.data]);
+  // the code's own items are there from the start, so there is always content
+  return { ...answer, data, loading: answer.loading && !data.length };
+}
 
 /* ── For the build (scripts/prerender.mjs) ── */
 const SOURCES = {

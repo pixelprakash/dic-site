@@ -29,7 +29,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
 const manifest = JSON.parse(readFileSync(join(dist, '.vite/manifest.json'), 'utf8'));
-const { render, fetchAll } = await import(pathToFileURL(join(root, 'dist-ssr/entry-server.js')).href);
+const { render, fetchAll, withCodeNews } = await import(pathToFileURL(join(root, 'dist-ssr/entry-server.js')).href);
 
 const { content, failed } = await fetchAll();
 if (failed.length) console.warn(`prerender: CMS not reached for ${failed.join(', ')}; using the built-in copy`);
@@ -110,7 +110,7 @@ for (const post of content.posts || []) {
   });
 }
 
-for (const post of content.feed || []) {
+for (const post of withCodeNews(content.feed || [])) {
   const heading = post.title || post.text.split('\n')[0];
   const path = `/news/${post.slug}`;
   const description = clip(post.text || heading);
@@ -171,12 +171,7 @@ function document_(page, body, uses) {
   const data = Object.fromEntries(uses.filter((key) => content[key]).map((key) => [key, content[key]]));
   const head = [
     // the home hero's still frame is the largest thing on its first screen
-    ...(page.path === '/'
-      ? [
-          '<link rel="preload" as="image" href="/videos/hero/lab-v1-wide.webp" media="(min-aspect-ratio: 3/4)" fetchpriority="high">',
-          '<link rel="preload" as="image" href="/videos/hero/lab-v1-tall.webp" media="(max-aspect-ratio: 3/4)" fetchpriority="high">',
-        ]
-      : []),
+    ...(page.path === '/' ? ['<link rel="preload" as="image" href="/videos/hero/reel-v1.webp" fetchpriority="high">'] : []),
     ...assetsFor(page.file),
     ...page.ld.map((d) => script(d)),
     ...(page.path === '/' ? [] : [script(breadcrumbs(page.path, page.title), ' id="ld-breadcrumb"')]),

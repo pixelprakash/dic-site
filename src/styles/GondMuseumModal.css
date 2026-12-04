@@ -227,3 +227,27 @@
     padding: 10px;
   }
 }
+
+/* Background music on/off, under the documentaries button. */
+.gond-modal__music {
+  position: absolute;
+  top: 72px;
+  left: 18px;
+  z-index: 2;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 100px;
+  background: rgba(20, 18, 15, 0.6);
+  color: var(--color-white);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.gond-modal__music:hover,
+.gond-modal__music:focus-visible {
+  background: rgba(20, 18, 15, 0.88);
+}

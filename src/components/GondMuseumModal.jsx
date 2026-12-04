@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useDialogFocus } from '../hooks/useDialogFocus'
 import GondMuseumViewer from './GondMuseumViewer'
 import { DOCUMENTARIES } from '../data/gondDocumentaries'
@@ -24,6 +25,7 @@ export default function GondMuseumModal({ isOpen, onClose }) {
   const [closing, setClosing] = useState(false)
   const [showList, setShowList] = useState(false)
   const [playing, setPlaying] = useState(null) // a DOCUMENTARIES entry, or null
+  const [musicOn, setMusicOn] = useState(true)
 
   useEffect(() => {
     if (isOpen) {
@@ -65,7 +67,9 @@ export default function GondMuseumModal({ isOpen, onClose }) {
 
   if (!mounted) return null
 
-  return (
+  // Drawn at the end of <body>: inside the home page's own layer the navbar
+  // sat on top of it.
+  return createPortal(
     <div ref={dialogRef} className={`gond-modal ${closing ? 'is-closing' : 'is-open'}`} role="dialog" aria-modal="true" aria-label="Gond Virtual Museum">
       <button type="button" className="gond-modal__close" onClick={() => { playUiSound('/audio/gond/close_03.mp3'); onClose() }} aria-label="Exit the Gond Virtual Museum">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -87,8 +91,14 @@ export default function GondMuseumModal({ isOpen, onClose }) {
         Documentaries
       </button>
 
+      {/* music that plays by itself needs a way to stop it (WCAG 1.4.2) */}
+      <button type="button" className="gond-modal__music" onClick={() => setMusicOn((v) => !v)} aria-pressed={musicOn}>
+        {musicOn ? 'Music: on' : 'Music: off'}
+      </button>
+
       <GondMuseumViewer
         src="/models/gond-museum.glb"
+        musicOn={musicOn}
         fill
         duckAudio={Boolean(playing)}
         documentaries={DOCUMENTARIES}
@@ -143,6 +153,7 @@ export default function GondMuseumModal({ isOpen, onClose }) {
           <p className="gond-modal__video-title">{playing.title}</p>
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   )
 }

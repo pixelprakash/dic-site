@@ -100,10 +100,16 @@ const EXHIBITS = [
   ...[1, 2, 3, 4].map((n) => ({ node: `Bell_0${n}`, title: 'Hand Bell', description: 'A cast bell hung on chains — Dhokra bell-metal casting is one of the craft’s best-known products.' })),
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ node: `RoundBell_0${n}`, title: 'Round Bell', description: 'A small cast bell hung on chains.' })),
 ]
-const TRIGGER_RADIUS = 2.4 // metres — walking this close plays the clip
-const RETRIGGER_RADIUS = 4 // must back off this far before it can fire again
-const INFO_RADIUS = 3.5 // metres — shows that exhibit's info card
-const AMBIENCE_VOLUME = 0.22
+const INFO_RADIUS = 2.4 // metres — standing this close shows an artefact's card
+const LISTEN_RADIUS = 7 // metres — clicking an artefact from further does nothing
+const WALL_GAP = 0.4 // metres — how close to a wall a visitor can walk
+const mouseUser = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+// The background music heard through the original experience: a field
+// recording of about six and a half minutes, looped. It is streamed by an
+// <audio> element rather than decoded whole, which would take some 140 MB.
+const MUSIC_FILE = '/audio/gond/zoom0084_lr.mp3'
+const MUSIC_VOLUME = 0.3
+const MUSIC_DUCKED = 0.08 // while an artefact's sound plays
 const EXHIBIT_VOLUME = 0.85
 const VIDEO_PREVIEW_RADIUS = 6 // metres — screens only decode/play (muted) once you're this close
 const VIDEO_INTERACT_RADIUS = 9 // metres — clicking a screen from further than this does nothing
@@ -138,25 +144,59 @@ const CLICK_MAX_DURATION = 400 // ms
 // teleport originally, not smooth walking. Aiming at a video screen instead
 // of the floor and releasing opens it, the VR equivalent of the desktop
 // click-a-screen interaction.
-export default function GondMuseumViewer({ src, fill = false, duckAudio = false, documentaries = [], onOpenVideo }) {
+export default function GondMuseumViewer({ src, fill = false, duckAudio = false, musicOn = true, documentaries = [], onOpenVideo }) {
   const stageRef = useRef(null)
   const joystickBaseRef = useRef(null)
   const joystickKnobRef = useRef(null)
   const reticleRef = useRef(null)
   const cleanupRef = useRef(null)
-  const ambienceRef = useRef(null)
+  const musicRef = useRef(null)
+  const speakingRef = useRef(null) // the artefact whose sound is playing
   const [status, setStatus] = useState('loading') // loading | ready | error
   const [progress, setProgress] = useState(0)
-  const [activeExhibit, setActiveExhibit] = useState(null) // { title, description } | null
+  const [activeExhibit, setActiveExhibit] = useState(null) // { title, description, key, hasSound } | null
+  const [entered, setEntered] = useState(false) // past the welcome card
+  const [aim, setAim] = useState(null) // what a click would do right now
+  const [speaking, setSpeaking] = useState(null) // key of the artefact sounding
+  const [vrReady, setVrReady] = useState(false)
+  const [mouse] = useState(mouseUser)
+  const playRef = useRef(null) // plays an artefact's sound by key (the card's button)
 
-  // Ducks the ambient room loop while a documentary plays over it (see
-  // GondMuseumModal) — kept as its own effect, keyed only on `duckAudio`,
-  // so toggling it doesn't reach into (or re-run) the load/animation effect.
+  // ── Background music ──
+  // Starts as soon as the experience opens (the click that opened it is the
+  // gesture browsers require); if the browser still refuses, the first touch of
+  // the room starts it. It stops while a documentary plays and when switched off.
   const duckAudioRef = useRef(duckAudio)
+  const musicOnRef = useRef(musicOn)
+  useEffect(() => {
+    const music = new Audio(MUSIC_FILE)
+    music.loop = true
+    music.volume = MUSIC_VOLUME
+    musicRef.current = music
+    const start = () => {
+      if (musicOnRef.current && !duckAudioRef.current && music.paused) music.play().catch(() => {})
+    }
+    start()
+    window.addEventListener('pointerdown', start)
+    window.addEventListener('keydown', start)
+    return () => {
+      window.removeEventListener('pointerdown', start)
+      window.removeEventListener('keydown', start)
+      music.pause()
+      music.removeAttribute('src')
+      musicRef.current = null
+    }
+  }, [])
+
   useEffect(() => {
     duckAudioRef.current = duckAudio
-    ambienceRef.current?.setVolume(duckAudio ? 0 : AMBIENCE_VOLUME)
-  }, [duckAudio])
+    musicOnRef.current = musicOn
+    const music = musicRef.current
+    if (duckAudio && speakingRef.current?.isPlaying) speakingRef.current.stop()
+    if (!music) return
+    if (duckAudio || !musicOn) music.pause()
+    else music.play().catch(() => {})
+  }, [duckAudio, musicOn])
 
   // onOpenVideo is a fresh arrow function from the parent on every render —
   // read through a ref inside the load effect instead of listing it as a
@@ -212,9 +252,17 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
         container.appendChild(renderer.domElement)
         renderer.domElement.classList.add('gond-viewer__canvas')
 
-        const vrButton = VRButton.createButton(renderer)
-        vrButton.classList.add('gond-viewer__vr-button')
-        container.appendChild(vrButton)
+        // Offered only where it works: elsewhere the button just read
+        // "VR NOT SUPPORTED".
+        let vrButton = null
+        const canVR = await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false)
+        if (cancelled) return
+        if (canVR) {
+          vrButton = VRButton.createButton(renderer)
+          vrButton.classList.add('gond-viewer__vr-button')
+          container.appendChild(vrButton)
+          setVrReady(true)
+        }
 
         // ── VR controllers: models + aim rays + teleport locomotion ──
         // The previous version of this viewer only ever moved the camera
@@ -252,7 +300,7 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
           reticle.visible = false
           scene.add(reticle)
 
-          const state = { controller, grip, ray, reticle, selecting: false, floorHit: null, screenHit: null }
+          const state = { controller, grip, ray, reticle, selecting: false, floorHit: null, screenHit: null, artefactHit: null }
 
           const onSelectStart = () => { state.selecting = true }
           const onSelectEnd = () => {
@@ -262,6 +310,10 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
             if (state.screenHit) {
               onOpenVideoRef.current?.(state.screenHit.doc)
               state.screenHit = null
+            } else if (state.artefactHit) {
+              choose(state.artefactHit)
+              state.artefactHit = null
+              state.floorHit = null
             } else if (state.floorHit) {
               teleportTo(state.floorHit.x, state.floorHit.z)
               state.floorHit = null
@@ -316,8 +368,8 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
         // read as barely-lit on an SDR desktop monitor rather than
         // atmospheric. This keeps the same palette (neutral key, warm
         // amber fill) just turned up enough to actually see the room.
-        scene.add(new THREE.AmbientLight(0xffffff, 0.85))
-        const key = new THREE.DirectionalLight(0xffffff, 1.6)
+        scene.add(new THREE.AmbientLight(0xffffff, 1.1))
+        const key = new THREE.DirectionalLight(0xffffff, 1.8)
         key.position.set(2, 4, 2)
         scene.add(key)
         const fillLight = new THREE.DirectionalLight(0xffa36d, 0.75)
@@ -363,24 +415,11 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
         // background" symptom this fixes).
         model.updateMatrixWorld(true)
 
-        // ── Audio: ambient room loop + proximity-triggered exhibit sounds ──
-        // The click that opened this experience is the user gesture the
-        // Web Audio API needs to unlock playback, so starting it here (not
-        // waiting for another click) works without hitting an autoplay
-        // block.
+        // ── Audio: each artefact's own sound, played when it is chosen ──
+        // (The background music is separate, above.)
         const listener = new THREE.AudioListener()
         camera.add(listener)
         const audioLoader = new THREE.AudioLoader()
-
-        const ambience = new THREE.Audio(listener)
-        ambienceRef.current = ambience
-        audioLoader.load('/audio/gond/ambience.mp3', (buffer) => {
-          if (cancelled) return
-          ambience.setBuffer(buffer)
-          ambience.setLoop(true)
-          ambience.setVolume(duckAudio ? 0 : AMBIENCE_VOLUME)
-          ambience.play()
-        })
 
         const exhibitTriggers = EXHIBITS.map(({ node, file, title, description }) => {
           const target = model.getObjectByName(node)
@@ -400,7 +439,11 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
             anchor.add(audio)
             scene.add(anchor)
           }
-          return { position: worldPos, audio, armed: true, title, description }
+          // what a click has to land on: the artefact itself, a little generously
+          const box = new THREE.Box3().setFromObject(target)
+          if (box.isEmpty()) box.setFromCenterAndSize(worldPos, new THREE.Vector3(0.6, 0.6, 0.6))
+          box.expandByScalar(0.08)
+          return { key: node, position: worldPos, box, audio, hasSound: Boolean(audio), title, description }
         }).filter(Boolean)
 
         // ── In-world documentary video screens ──
@@ -446,6 +489,30 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
             return { mesh: screenMesh, video: videoEl, doc }
           })
         const raycaster = new THREE.Raycaster()
+
+        // The side walls curve, and a flat screen hung at one fixed distance
+        // had part of itself inside them: only part of its film showed. Each
+        // screen is brought towards the middle of the hall until the whole of
+        // it, frame included, is in front of the nearest point of wall.
+        const wall = model.getObjectByName('WALL')
+        if (wall) {
+          const from = new THREE.Vector3()
+          const towards = new THREE.Vector3()
+          for (const { mesh } of videoScreens) {
+            const side = Math.sign(mesh.position.x) || 1
+            let nearest = Math.abs(mesh.position.x)
+            for (let i = 0; i <= 8; i += 1) {
+              for (const dy of [-0.8, -0.4, 0, 0.4, 0.8]) {
+                from.set(0, mesh.position.y + dy, mesh.position.z - 1.35 + (i * 2.7) / 8)
+                raycaster.set(from, towards.set(side, 0, 0))
+                const hit = raycaster.intersectObject(wall, true)[0]
+                if (hit && hit.distance > 2) nearest = Math.min(nearest, hit.distance)
+              }
+            }
+            mesh.position.x = side * (nearest - 0.08)
+            mesh.updateMatrixWorld(true)
+          }
+        }
         const screenMeshes = videoScreens.map((s) => s.mesh)
 
         // Soft wander limit, not real collision (no per-frame raycasting
@@ -464,6 +531,78 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
         let yaw = Math.PI // faces +Z
         let pitch = 0
         camera.rotation.set(pitch, yaw, 0)
+
+        // ── Artefacts: one sound at a time, only when chosen ──
+        const hitPoint = new THREE.Vector3()
+        const exhibitUnder = (ray) => {
+          let found = null
+          let best = LISTEN_RADIUS
+          for (const trigger of exhibitTriggers) {
+            if (!ray.intersectBox(trigger.box, hitPoint)) continue
+            const dist = ray.origin.distanceTo(hitPoint)
+            if (dist < best) {
+              best = dist
+              found = trigger
+            }
+          }
+          return found
+        }
+        let chosen = null // its card stays up until the visitor walks away
+        const choose = (trigger) => {
+          const was = speakingRef.current
+          const silencing = was === trigger.audio && was?.isPlaying // chosen again
+          if (was?.isPlaying) was.stop()
+          chosen = trigger
+          speakingRef.current = null
+          if (!silencing && trigger.audio?.buffer) {
+            trigger.audio.play()
+            speakingRef.current = trigger.audio
+          }
+        }
+        playRef.current = (key) => {
+          const trigger = exhibitTriggers.find((t) => t.key === key)
+          if (!trigger) return
+          if (listener.context.state === 'suspended') listener.context.resume()
+          choose(trigger)
+        }
+
+        // ── Walking: walls are solid ──
+        const wallRay = new THREE.Raycaster()
+        const heading = new THREE.Vector3()
+        const clear = (dx, dz) => {
+          const length = Math.hypot(dx, dz)
+          if (!wall || length < 1e-5) return true
+          wallRay.set(camera.position, heading.set(dx / length, 0, dz / length))
+          wallRay.far = length + WALL_GAP
+          return wallRay.intersectObject(wall, true).length === 0
+        }
+
+        // ── What would a click do? (the pointer, or the centre on touch) ──
+        const pointer = new THREE.Vector2(0, 0)
+        const aimRay = new THREE.Raycaster()
+        let lastAim = null
+        let lastSpoken = null
+        let frame = 0
+        const lookForTarget = () => {
+          aimRay.setFromCamera(pointer, camera)
+          const hit = screenMeshes.length ? aimRay.intersectObjects(screenMeshes, true)[0] : null
+          let next = null
+          if (hit) {
+            if (camera.position.distanceTo(hit.point) <= VIDEO_INTERACT_RADIUS) {
+              const screen = videoScreens.find((s) => s.mesh === hit.object || s.mesh === hit.object.parent)
+              if (screen) next = { action: 'watch', name: screen.doc.title }
+            }
+          } else {
+            const artefact = exhibitUnder(aimRay.ray)
+            if (artefact) next = { action: artefact.hasSound ? 'hear' : 'see', name: artefact.title }
+          }
+          const id = next ? `${next.action}:${next.name}` : null
+          if (id !== lastAim) {
+            lastAim = id
+            setAim(next)
+            renderer.domElement.classList.toggle('is-target', Boolean(next))
+          }
+        }
 
         // ── Look: pointer-drag anywhere on the canvas (yaw/pitch) ──
         // A pointer down→up with barely any movement is treated as a click
@@ -491,6 +630,10 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
           renderer.domElement.setPointerCapture?.(e.pointerId)
         }
         const onPointerMove = (e) => {
+          if (e.pointerType === 'mouse') {
+            const r = renderer.domElement.getBoundingClientRect()
+            pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
+          }
           if (!looking) return
           const dx = e.clientX - lastX
           const dy = e.clientY - lastY
@@ -506,7 +649,7 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
 
           const moved = Math.hypot(e.clientX - downX, e.clientY - downY)
           const elapsed = performance.now() - downTime
-          if (moved > CLICK_MAX_MOVEMENT || elapsed > CLICK_MAX_DURATION || !screenMeshes.length) return
+          if (moved > CLICK_MAX_MOVEMENT || elapsed > CLICK_MAX_DURATION) return
 
           const rect = renderer.domElement.getBoundingClientRect()
           const ndc = new THREE.Vector2(
@@ -515,7 +658,11 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
           )
           raycaster.setFromCamera(ndc, camera)
           const hit = raycaster.intersectObjects(screenMeshes, true)[0]
-          if (!hit) return
+          if (!hit) {
+            const artefact = exhibitUnder(raycaster.ray)
+            if (artefact) choose(artefact)
+            return
+          }
           const screen = videoScreens.find((s) => s.mesh === hit.object || s.mesh === hit.object.parent)
           if (screen && camera.position.distanceTo(screen.mesh.position) <= VIDEO_INTERACT_RADIUS) {
             onOpenVideoRef.current?.(screen.doc)
@@ -599,7 +746,6 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
         const clock = new THREE.Clock()
         let lastInfoKey = null // which exhibit's info card is currently shown, if any
         const reticleEl = reticleRef.current
-        const CENTER_NDC = new THREE.Vector2(0, 0)
         let lastHovering = false
 
         renderer.setAnimationLoop(() => {
@@ -630,8 +776,16 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
             let nz = camera.position.z + (forwardZ * forwardInput + rightZ * rightInput) * step
             nx = Math.max(bounds.min.x, Math.min(bounds.max.x, nx))
             nz = Math.max(bounds.min.z, Math.min(bounds.max.z, nz))
-            camera.position.x = nx
-            camera.position.z = nz
+            const dx = nx - camera.position.x
+            const dz = nz - camera.position.z
+            if (clear(dx, dz)) {
+              camera.position.x = nx
+              camera.position.z = nz
+            } else if (clear(dx, 0)) {
+              camera.position.x = nx // slide along the wall
+            } else if (clear(0, dz)) {
+              camera.position.z = nz
+            }
           }
 
           if (!renderer.xr.isPresenting) {
@@ -650,6 +804,7 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
                 state.reticle.visible = false
                 state.floorHit = null
                 state.screenHit = null
+                state.artefactHit = null
                 continue
               }
               state.ray.visible = true
@@ -658,7 +813,12 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
               raycaster.ray.direction.set(0, 0, -1).applyMatrix4(controllerAimMatrix)
 
               const screenHit = screenMeshes.length ? raycaster.intersectObjects(screenMeshes, true)[0] : null
-              if (screenHit && raycaster.ray.origin.distanceTo(screenHit.point) <= VIDEO_INTERACT_RADIUS) {
+              state.artefactHit = screenHit ? null : exhibitUnder(raycaster.ray)
+              if (state.artefactHit) {
+                state.screenHit = null
+                state.floorHit = null
+                state.reticle.visible = false
+              } else if (screenHit && raycaster.ray.origin.distanceTo(screenHit.point) <= VIDEO_INTERACT_RADIUS) {
                 const screen = videoScreens.find((s) => s.mesh === screenHit.object || s.mesh === screenHit.object.parent)
                 state.screenHit = screen ? { doc: screen.doc } : null
                 state.floorHit = null
@@ -678,33 +838,30 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
             }
           }
 
-          // Proximity-triggered exhibit sounds: fires once per approach
-          // (armed → play → disarmed), only re-arming once the visitor has
-          // walked back out past a wider radius — otherwise standing right
-          // next to an exhibit would restart its clip on every frame.
-          // Also tracks the single nearest exhibit (within INFO_RADIUS) for
-          // the info-card overlay below.
+          // The info card: the artefact the visitor chose while still near it,
+          // otherwise the nearest one. Walking up to something plays nothing.
           let nearest = null
           let nearestDist = INFO_RADIUS
           for (const trigger of exhibitTriggers) {
             const dist = camera.position.distanceTo(trigger.position)
-            if (trigger.audio) {
-              if (trigger.armed && dist < TRIGGER_RADIUS) {
-                trigger.armed = false
-                if (trigger.audio.buffer && !trigger.audio.isPlaying) trigger.audio.play()
-              } else if (!trigger.armed && dist > RETRIGGER_RADIUS) {
-                trigger.armed = true
-              }
-            }
             if (dist < nearestDist) {
               nearestDist = dist
               nearest = trigger
             }
           }
-          const nearestKey = nearest ? nearest.title : null
+          if (chosen && camera.position.distanceTo(chosen.position) > LISTEN_RADIUS) chosen = null
+          if (chosen) nearest = chosen
+          // the music steps back while an artefact is speaking
+          if (musicRef.current) musicRef.current.volume = speakingRef.current?.isPlaying ? MUSIC_DUCKED : MUSIC_VOLUME
+
+          const nearestKey = nearest ? nearest.key : null
           if (nearestKey !== lastInfoKey) {
             lastInfoKey = nearestKey
-            setActiveExhibit(nearest ? { title: nearest.title, description: nearest.description } : null)
+            setActiveExhibit(
+              nearest
+                ? { key: nearest.key, title: nearest.title, description: nearest.description, hasSound: nearest.hasSound }
+                : null
+            )
           }
 
           // Video screens: only decode/play (muted) once a visitor is close
@@ -722,23 +879,23 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
             }
           }
 
-          // Desktop center reticle: a plain dot most of the time, but it
-          // grows and recolors when a video screen is actually under it —
-          // real feedback that clicking there does something, instead of
-          // relying on someone to notice a screen is playing and guess.
-          // Skipped in XR (no on-screen reticle in a headset; the
-          // controller ray/floor-reticle above is the VR equivalent) and
-          // while look-dragging doesn't matter since it's screen-fixed.
-          if (reticleEl && !renderer.xr.isPresenting) {
-            raycaster.setFromCamera(CENTER_NDC, camera)
-            const hit = screenMeshes.length ? raycaster.intersectObjects(screenMeshes, true)[0] : null
-            // Boolean(): with no hit this was `undefined`, and classList.toggle(x, undefined)
-            // flips the class instead of forcing it — leaving the crosshair red when aimed at nothing.
-            const hovering = Boolean(hit && camera.position.distanceTo(hit.point) <= VIDEO_INTERACT_RADIUS)
-            if (hovering !== lastHovering) {
+          // Name what is under the pointer (a few times a second is plenty),
+          // and light the centre dot that touch visitors aim with.
+          frame += 1
+          if (!renderer.xr.isPresenting && frame % 6 === 0) {
+            lookForTarget()
+            const hovering = lastAim !== null
+            if (reticleEl && hovering !== lastHovering) {
               lastHovering = hovering
               reticleEl.classList.toggle('is-active', hovering)
             }
+          }
+          const spoken = speakingRef.current?.isPlaying
+            ? exhibitTriggers.find((t) => t.audio === speakingRef.current)?.key ?? null
+            : null
+          if (spoken !== lastSpoken) {
+            lastSpoken = spoken
+            setSpeaking(spoken)
           }
 
           renderer.render(scene, camera)
@@ -758,8 +915,7 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
           renderer.setAnimationLoop(null)
           setActiveExhibit(null)
           controllers.forEach((state) => state.dispose())
-          if (ambience.isPlaying) ambience.stop()
-          ambienceRef.current = null
+          speakingRef.current = null
           exhibitTriggers.forEach(({ audio }) => {
             if (audio?.isPlaying) audio.stop()
           })
@@ -788,7 +944,7 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
             })
           })
           renderer.dispose()
-          vrButton.parentNode?.removeChild(vrButton)
+          vrButton?.parentNode?.removeChild(vrButton)
           renderer.domElement.parentNode?.removeChild(renderer.domElement)
         }
       } catch (err) {
@@ -806,18 +962,42 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
   return (
     <div className={`gond-viewer ${fill ? 'gond-viewer--fill' : ''}`}>
       <div className="gond-viewer__stage" ref={stageRef}>
-        {status !== 'ready' && (
+        {(status !== 'ready' || !entered) && (
           <div className="gond-viewer__overlay">
-            {status === 'loading' && (
-              <div className="gond-viewer__progress">
-                <span className="gond-viewer__status">Loading the museum{progress > 0 ? `… ${progress}%` : '…'}</span>
-                <div className="gond-viewer__progress-track">
-                  <div className="gond-viewer__progress-fill" style={{ width: `${progress}%` }} />
-                </div>
-              </div>
-            )}
-            {status === 'error' && (
+            {status === 'error' ? (
               <span className="gond-viewer__status">Couldn&rsquo;t load the museum experience. Please try again later.</span>
+            ) : (
+              <div className="gond-viewer__welcome">
+                <h2>Gond Virtual Museum</h2>
+                <dl>
+                  <dt>Look</dt>
+                  <dd>Drag the picture</dd>
+                  <dt>Walk</dt>
+                  <dd>{mouse ? 'W A S D or the arrow keys' : 'Use the round pad'}</dd>
+                  <dt>Listen</dt>
+                  <dd>{mouse ? 'Click' : 'Tap'} an artefact</dd>
+                  <dt>Watch</dt>
+                  <dd>{mouse ? 'Click' : 'Tap'} a film screen</dd>
+                  {vrReady && (
+                    <>
+                      <dt>In a headset</dt>
+                      <dd>Press Enter VR; point and pull the trigger</dd>
+                    </>
+                  )}
+                </dl>
+                {status === 'ready' ? (
+                  <button type="button" className="gond-viewer__enter" onClick={() => setEntered(true)} autoFocus>
+                    Enter the museum
+                  </button>
+                ) : (
+                  <div className="gond-viewer__progress" role="status">
+                    <span className="gond-viewer__status">Loading{progress > 0 ? `… ${progress}%` : '…'}</span>
+                    <div className="gond-viewer__progress-track">
+                      <div className="gond-viewer__progress-fill" style={{ width: `${progress}%` }} />
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         )}
@@ -828,16 +1008,24 @@ export default function GondMuseumViewer({ src, fill = false, duckAudio = false,
           <div className="gond-viewer__joystick-knob" ref={joystickKnobRef} />
         </div>
         <div className="gond-viewer__reticle" ref={reticleRef} aria-hidden="true" />
-        {activeExhibit && (
+        {entered && aim && (
+          <p className="gond-viewer__prompt" aria-hidden="true">
+            {aim.action !== 'see' && `${mouse ? 'Click' : 'Tap'} to ${aim.action}: `}
+            {aim.name}
+          </p>
+        )}
+        {entered && activeExhibit && (
           <div className="gond-viewer__info-card" role="status">
             <h4>{activeExhibit.title}</h4>
             {activeExhibit.description && <p>{activeExhibit.description}</p>}
+            {activeExhibit.hasSound && (
+              <button type="button" className="gond-viewer__listen" onClick={() => playRef.current?.(activeExhibit.key)}>
+                {speaking === activeExhibit.key ? 'Stop sound' : 'Play sound'}
+              </button>
+            )}
           </div>
         )}
       </div>
-      {status === 'ready' && (
-        <p className="gond-viewer__hint">Drag to look around · WASD, arrow keys, or the joystick to walk · click a video screen to watch · Enter VR on a headset for the full experience</p>
-      )}
     </div>
   )
 }
