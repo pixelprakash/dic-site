@@ -61,14 +61,30 @@
   grid-area: 1 / 1;
   align-self: start;
   min-width: 0;
-  transition: transform var(--fs-ease), opacity var(--fs-ease), filter 0.3s ease;
+  transition: transform var(--fs-ease), opacity var(--fs-ease);
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .fs__slide[data-pos='0'] { transform: none; z-index: 3; }
-.fs__slide[data-pos='-1'] { transform: translate3d(-86%, 0, -180px) rotateY(-34deg) scale(0.84); z-index: 2; filter: brightness(0.6); }
-.fs__slide[data-pos='1'] { transform: translate3d(86%, 0, -180px) rotateY(34deg) scale(0.84); z-index: 2; filter: brightness(0.6); }
-.fs__slide[data-pos='-1']:hover,
-.fs__slide[data-pos='1']:hover { filter: brightness(1); }
+.fs__slide[data-pos='-1'] { transform: translate3d(-86%, 0, -180px) rotateY(-34deg) scale(0.84); z-index: 2; }
+.fs__slide[data-pos='1'] { transform: translate3d(86%, 0, -180px) rotateY(34deg) scale(0.84); z-index: 2; }
+
+/* The films either side are dimmed by a black layer fading in and out, which
+   the browser draws far more cheaply than a brightness filter on a turning
+   picture. */
+.fs__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fs-ease);
+}
+
+.fs__slide:is([data-pos='-1'], [data-pos='1']) .fs__media::after { opacity: 0.4; }
+.fs__slide:is([data-pos='-1'], [data-pos='1']):hover .fs__media::after { opacity: 0; transition-duration: 0.3s; }
 /* only the two neighbours show: anything further back read as stray slivers */
 .fs__slide[data-pos='out-l'] { transform: translate3d(-70%, 0, -600px) scale(0.66); z-index: 1; opacity: 0; visibility: hidden; }
 .fs__slide[data-pos='out-r'] { transform: translate3d(70%, 0, -600px) scale(0.66); z-index: 1; opacity: 0; visibility: hidden; }
@@ -78,6 +94,7 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: #111;
+  contain: paint;
 }
 
 .fs__media img {

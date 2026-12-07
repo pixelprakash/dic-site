@@ -188,3 +188,37 @@
   .fs__dialog .theatre__title { flex-basis: 100%; }
   .theatre__link { flex: 1; }
 }
+
+/* Untouched for a few seconds while a film plays: the controls and pointer
+   fade, leaving only the picture. They keep their space, so the picture never
+   jumps in size. */
+.theatre__bar,
+.theatre__nav {
+  transition: opacity 0.5s ease;
+}
+
+.fs__dialog.is-idle .theatre__bar,
+.fs__dialog.is-idle .theatre__nav {
+  opacity: 0;
+}
+
+.fs__dialog.is-idle {
+  cursor: none;
+}
+
+/* catches the first movement over the picture, which otherwise only YouTube's
+   frame would see */
+.theatre__wake {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  cursor: none;
+}
+
+.theatre__full {
+  flex: none;
+}
+
+@media (max-width: 600px) {
+  .theatre__full { display: none; }
+}

@@ -4,7 +4,10 @@ import '../styles/FilmTheatre.css';
 
 // The full film, with sound, filling as much of the screen as the picture
 // allows. Previous and Next move through all the films without closing, and
-// when one ends the next begins (until the last). One YouTube player is used
+// when one ends the next begins; after the last it starts again from the first,
+// so it can run unattended on a screen at an exhibition stall. While it runs,
+// the screen is kept awake, and with nobody using it the controls and pointer
+// fade away; any movement, tap or key brings them back. One YouTube player is used
 // throughout: after the first film it is simply told which to play next, which
 // is quicker than loading a new one and keeps the sound on.
 //
@@ -17,6 +20,7 @@ const ORIGIN = 'https://www.youtube-nocookie.com';
 const WAIT_MS = 6000; // if it still hasn't started, show YouTube's own controls
 const STUCK_MS = 3000; // not moving by now: start it without sound
 const LOADING_MS = 2000; // extra time for one that is still loading
+const IDLE_MS = 3000; // controls fade after this long untouched
 let soundFailed = false; // for the rest of this visit
 
 // `from`: some films are only about the Centre from a later point on.
@@ -41,6 +45,9 @@ export default function FilmTheatre({ films, index, onIndex, onClose, coverOf })
   const shown = useRef(film.id);
   const at = useRef(index);
   at.current = index;
+  const [idle, setIdle] = useState(false);
+  const [full, setFull] = useState(false);
+  const canFull = typeof document !== 'undefined' && document.fullscreenEnabled;
 
   const send = useCallback((message) => {
     frameRef.current?.contentWindow?.postMessage(JSON.stringify(message), ORIGIN);
@@ -86,9 +93,9 @@ export default function FilmTheatre({ films, index, onIndex, onClose, coverOf })
         moved.current = true;
         setCovered(false);
       }
-      if (ended && at.current < n - 1) {
+      if (ended) {
         moved.current = false;
-        onIndex(at.current + 1);
+        onIndex(at.current + 1); // after the last, the first again
       }
     };
     window.addEventListener('message', onMessage);
@@ -157,11 +164,66 @@ export default function FilmTheatre({ films, index, onIndex, onClose, coverOf })
     return () => window.clearTimeout(t);
   }, [covered, film.id]);
 
-  const close = () => dialogRef.current.close();
+  // Keep the screen from dimming or locking while films play.
+  useEffect(() => {
+    if (!navigator.wakeLock) return undefined;
+    let lock = null;
+    let gone = false;
+    const take = () => {
+      if (document.visibilityState !== 'visible') return;
+      navigator.wakeLock.request('screen').then((l) => {
+        if (gone) l.release();
+        else lock = l;
+      }).catch(() => {});
+    };
+    take();
+    document.addEventListener('visibilitychange', take);
+    return () => {
+      gone = true;
+      document.removeEventListener('visibilitychange', take);
+      lock?.release().catch(() => {});
+    };
+  }, []);
+
+  // Controls fade once the film is running and nobody has moved for a while.
+  // Movement over the picture itself goes to YouTube's frame, not to this page,
+  // so while faded a clear layer over everything catches the first movement.
+  const wake = useCallback(() => setIdle(false), []);
+  useEffect(() => {
+    if (idle || covered) return undefined;
+    const d = dialogRef.current;
+    let t = window.setTimeout(() => setIdle(true), IDLE_MS);
+    const again = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(() => setIdle(true), IDLE_MS);
+    };
+    const events = ['pointermove', 'pointerdown', 'keydown', 'focusin'];
+    events.forEach((e) => d.addEventListener(e, again));
+    return () => {
+      window.clearTimeout(t);
+      events.forEach((e) => d.removeEventListener(e, again));
+    };
+  }, [idle, covered, film.id]);
+
+  useEffect(() => {
+    const onChange = () => setFull(document.fullscreenElement === dialogRef.current);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+  const toggleFull = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else dialogRef.current.requestFullscreen?.().catch(() => {});
+  };
+
+  const close = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    dialogRef.current.close();
+  };
   const prev = films[(index - 1 + n) % n];
   const next = films[(index + 1) % n];
 
   const onKeyDown = (e) => {
+    setIdle(false);
     if (e.key === 'ArrowRight') { e.preventDefault(); onIndex(index + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); onIndex(index - 1); }
     e.stopPropagation(); // the slider underneath has its own arrow keys
@@ -170,7 +232,7 @@ export default function FilmTheatre({ films, index, onIndex, onClose, coverOf })
   return (
     <dialog
       ref={dialogRef}
-      className="fs__dialog"
+      className={`fs__dialog${idle ? ' is-idle' : ''}`}
       tabIndex={-1}
       aria-label={`Film: ${film.title}`}
       onClose={onClose}
@@ -184,6 +246,11 @@ export default function FilmTheatre({ films, index, onIndex, onClose, coverOf })
         <Link className="theatre__link" to={film.to} onClick={close}>
           {film.cta} <span aria-hidden="true">&rarr;</span>
         </Link>
+        {canFull && (
+          <button type="button" className="theatre__full" onClick={toggleFull}>
+            {full ? 'Exit full screen' : 'Full screen'}
+          </button>
+        )}
         <button type="button" className="theatre__close" onClick={close}>Close</button>
       </div>
 
@@ -227,6 +294,10 @@ export default function FilmTheatre({ films, index, onIndex, onClose, coverOf })
           <span aria-hidden="true">&rarr;</span>
         </button>
       </div>
+
+      {idle && (
+        <div className="theatre__wake" aria-hidden="true" onPointerMove={wake} onPointerDown={wake} />
+      )}
     </dialog>
   );
 }
