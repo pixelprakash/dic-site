@@ -1054,6 +1054,12 @@ export const MEMBERS = {
         { role: 'Sr. Engineer (Transportation BU)', org: 'Tata Elxsi', duration: '2014 – 2016' },
       ],
       interests: ['Urban Mobility', 'Drone Interiors'],
+      // Both from the ICoRD 2023 proceedings (Springer), checked against the
+      // chapters themselves.
+      publications: [
+        { title: 'Study and Evaluation of User Interaction and User Experience Design for the Development of a Fully Autonomous Passenger Drone Interior Cabin for India', venue: 'Design in the Era of Industry 4.0, Vol. 1 (ICoRD 2023), Springer, pp. 501–512 (with Deepak John Mathew & Ketan Madan Chaturmutha)', year: 2023, link: 'https://doi.org/10.1007/978-981-99-0293-4_40' },
+        { title: 'A Qualitative Study on Color Trend Forecasting in the Futuristic Passenger Vehicles for Point-to-Point Commute in India', venue: 'Design in the Era of Industry 4.0, Vol. 3 (ICoRD 2023), Springer, pp. 51–58 (with Deepak John Mathew)', year: 2023, link: 'https://doi.org/10.1007/978-981-99-0428-0_5' },
+      ],
       photo: '/images/people/meenakshi.webp',
       email: 'mishra.meenakshi@gmail.com',
       website: '',

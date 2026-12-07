@@ -150,6 +150,12 @@ export const MEMBERS_QUERY = `*[_type == "member" && defined(slug.current)]{
   email, website, linkedin, scholar
 }`;
 
+// Publications kept in the code (data/peopleData.js) for someone whose CMS
+// entry has none yet.
+const CODE_PUBLICATIONS = Object.fromEntries(
+  Object.values(MEMBERS).flat().filter((m) => m.publications?.length).map((m) => [m.id, m.publications]),
+);
+
 export const mapMembers = (rows) => {
   const grouped = Object.fromEntries(MEMBER_CATEGORIES.map((c) => [c.id, []]));
   [...rows]
@@ -179,7 +185,7 @@ export const mapMembers = (rows) => {
         achievements: r.achievements || [],
         experience: (r.experience || []).map(compact),
         education: (r.education || []).map(compact),
-        publications: (r.publications || []).map(compact),
+        publications: r.publications?.length ? r.publications.map(compact) : CODE_PUBLICATIONS[r.id] || [],
       });
     });
   return grouped;
