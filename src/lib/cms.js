@@ -156,6 +156,12 @@ const CODE_PUBLICATIONS = Object.fromEntries(
   Object.values(MEMBERS).flat().filter((m) => m.publications?.length).map((m) => [m.id, m.publications]),
 );
 
+// Contact details that replace what the CMS has (its website address for Prof.
+// Mathew no longer responds, and it has no email). Remove once the CMS matches.
+const CODE_CONTACT = {
+  'deepak-john-mathew': { email: 'djm@des.iith.ac.in', website: 'https://www.deepakjohnmathew.com' },
+};
+
 export const mapMembers = (rows) => {
   const grouped = Object.fromEntries(MEMBER_CATEGORIES.map((c) => [c.id, []]));
   [...rows]
@@ -186,6 +192,7 @@ export const mapMembers = (rows) => {
         experience: (r.experience || []).map(compact),
         education: (r.education || []).map(compact),
         publications: r.publications?.length ? r.publications.map(compact) : CODE_PUBLICATIONS[r.id] || [],
+        ...CODE_CONTACT[r.id],
       });
     });
   return grouped;

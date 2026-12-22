@@ -58,7 +58,7 @@ export const ROUTE_META = {
   '/contact': {
     title: 'Contact — DIC · IITH',
     description:
-      'Contact the Design Innovation Centre at IIT Hyderabad: email, address in Kandi, Sangareddy, how to arrange a lab visit, and an enquiry form.',
+      'Contact the Design Innovation Centre at IIT Hyderabad: email, address in Kandi, Sangareddy, and how to arrange a lab visit.',
   },
   '/news': {
     title: 'News & Updates — DIC · IITH',

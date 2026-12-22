@@ -1,4 +1,5 @@
-import EnquiryForm from '../components/EnquiryForm';
+// PARKED: enquiry form, while there are problems getting into the IITH mail.
+// import EnquiryForm from '../components/EnquiryForm';
 
 export default function Contact() {
   return (
@@ -12,9 +13,11 @@ export default function Contact() {
         </p>
       </div>
 
+      {/* PARKED: enquiry form (also restore the import above)
       <section className="contact-enquiry">
         <EnquiryForm />
       </section>
+      */}
 
       <section className="contact-content">
         <div className="contact-info">
@@ -30,17 +33,17 @@ export default function Contact() {
           </div>
 
           <div className="contact-info__item">
-            <h3>Website</h3>
+            <h3>Principal Investigator</h3>
             <p>
-              <a href="https://dic.iith.ac.in" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-terracotta)' }}>
-                dic.iith.ac.in
+              Prof. Deepak John Mathew<br />
+              <a href="mailto:djm@des.iith.ac.in" style={{ color: 'var(--color-terracotta)' }}>
+                djm@des.iith.ac.in
+              </a>
+              <br />
+              <a href="https://www.deepakjohnmathew.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-terracotta)' }}>
+                deepakjohnmathew.com
               </a>
             </p>
-          </div>
-
-          <div className="contact-info__item">
-            <h3>Principal Investigator</h3>
-            <p>Prof. Deepak John Mathew</p>
           </div>
 
           <div className="contact-info__item">
@@ -65,15 +68,6 @@ export default function Contact() {
               >
                 Request a visit
               </a>
-            </p>
-          </div>
-
-          <div className="contact-info__item">
-            <h3>Hub &amp; Spoke Network</h3>
-            <p>
-              IIT Hyderabad (Hub)<br />
-              IITDM Kancheepuram (Spoke)<br />
-              IIT Trichy (Spoke)
             </p>
           </div>
         </div>

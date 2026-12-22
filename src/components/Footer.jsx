@@ -217,8 +217,8 @@ export default function Footer() {
           <div className="footer__cta">
             <h2 className="footer__cta-title">Get in touch</h2>
             <p>Collaboration, research partnerships, courses or a visit to the lab.</p>
-            <Link className="footer__cta-link" to="/contact#enquiry">
-              Send an enquiry <span aria-hidden="true">&rarr;</span>
+            <Link className="footer__cta-link" to="/contact">
+              Contact us <span aria-hidden="true">&rarr;</span>
             </Link>
           </div>
         )}

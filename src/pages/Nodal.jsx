@@ -890,7 +890,7 @@ function NodalFull() {
               real-world challenges. Formerly Head of Photography Design at NID, he was
               instrumental in building design education at IIT Hyderabad.
             </p>
-            <a className="pill-cta" href="https://deepakjohnmathew.net" rel="noopener noreferrer">
+            <a className="pill-cta" href="https://www.deepakjohnmathew.com" rel="noopener noreferrer">
               Visit Dr. Mathew&rsquo;s site
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M5 12h14M12 5l7 7-7 7" />
