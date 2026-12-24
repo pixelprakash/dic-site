@@ -1,0 +1,66 @@
+// The quiz questions of DIC's Unity chemistry lab, with the ones that had a wrong
+// or a second correct answer put right. Each: question, four options, and which
+// of them (counted from 0) is the answer.
+const BASIC = [
+  ['Which element has the symbol “Fe” on the periodic table?', ['Fluorine', 'Iodine', 'Iron', 'Silver'], 2],
+  ['Which of the following elements has the symbol “Na” on the periodic table?', ['Nitrogen', 'Sodium', 'Nickel', 'Neodymium'], 1],
+  ['Which element is represented by the symbol “O” in the periodic table?', ['Oganesson', 'Iodine', 'Osmium', 'Oxygen'], 3],
+  ['Which symbol represents gold in the periodic table?', ['Gd', 'Ga', 'Au', 'Ag'], 2],
+  ['The number of elements in the periodic table is:', ['92', '118', '108', '76'], 1],
+  ['Which element is a metal?', ['Fluorine', 'Aluminium', 'Sulphur', 'Chlorine'], 1],
+  ['Which element is a metal?', ['Calcium', 'Iodine', 'Phosphorus', 'Sulphur'], 0],
+  ['The elements in Group 1 of the periodic table are known as:', ['Alkali metals', 'Alkaline earth metals', 'Halogens', 'Noble gases'], 0],
+  ['The elements in Group 2 of the periodic table are known as:', ['Alkali metals', 'Alkaline earth metals', 'Halogens', 'Noble gases'], 1],
+  ['The elements in Group 17 of the periodic table are known as:', ['Alkali metals', 'Alkaline earth metals', 'Halogens', 'Noble gases'], 2],
+  ['Which group of elements in the periodic table is known as the alkali metals?', ['Group 1', 'Group 2', 'Group 17', 'Group 18'], 0],
+  ['Which group of elements is known as the alkaline earth metals?', ['Group 1', 'Group 2', 'Group 7', 'Group 8'], 1],
+  ['Which group of elements is known as the noble gases?', ['Group 1', 'Group 2', 'Group 17', 'Group 18'], 3],
+  ['Which element has the atomic number 8?', ['Nitrogen', 'Hydrogen', 'Carbon', 'Oxygen'], 3],
+  ['Which of the following is a noble gas?', ['Helium', 'Sodium', 'Potassium', 'Calcium'], 0],
+  ['The periodic table is arranged based on the:', ['Atomic mass', 'Atomic number', 'Number of valence electrons', 'Number of neutrons'], 1],
+  ['The horizontal rows in the periodic table are called:', ['Groups', 'Families', 'Periods', 'Valence shells'], 2],
+  ['The vertical columns in the periodic table are called:', ['Groups', 'Blocks', 'Periods', 'Valence shells'], 0],
+  ['Elements in the same group of the periodic table have:', ['Similar atomic masses', 'Similar chemical properties', 'The same number of protons', 'The same number of neutrons'], 1],
+  ['Which element has the atomic number 1 in the periodic table?', ['Hydrogen', 'Helium', 'Lithium', 'Beryllium'], 0],
+  ['Which element is present in all organic compounds?', ['Hydrogen', 'Nitrogen', 'Carbon', 'Oxygen'], 2],
+  ['Which element has the highest atomic number?', ['Uranium', 'Plutonium', 'Hydrogen', 'Oganesson'], 3],
+  ['Which element is the lightest gas?', ['Oxygen', 'Helium', 'Hydrogen', 'Nitrogen'], 2],
+  ['Which element is a halogen?', ['Sodium', 'Potassium', 'Chlorine', 'Calcium'], 2],
+  ['Which element is a halogen?', ['Potassium', 'Sodium', 'Iodine', 'Calcium'], 2],
+  ['Which element is an alkaline earth metal?', ['Barium', 'Copper', 'Zinc', 'Iron'], 0],
+  ['Which element is an alkaline earth metal?', ['Magnesium', 'Iron', 'Copper', 'Zinc'], 0],
+  ['Which element is a transition metal?', ['Nitrogen', 'Oxygen', 'Gold', 'Silicon'], 2],
+  ['Which element is a transition metal?', ['Copper', 'Nitrogen', 'Silicon', 'Oxygen'], 0],
+  ['Which element is a transition metal?', ['Sodium', 'Silicon', 'Iron', 'Argon'], 2],
+]
+
+const ADVANCED = [
+  ['Which of the following elements has the highest electronegativity?', ['Lithium', 'Sodium', 'Fluorine', 'Chlorine'], 2],
+  ['An element X belongs to Group 17 and Period 2 of the periodic table. The number of valence electrons in X is:', ['11', '3', '5', '7'], 3],
+  ['Which of these elements is at the extreme right of the periodic table?', ['Lithium', 'Oxygen', 'Fluorine', 'Neon'], 3],
+  ['Which of the following elements has the largest atomic radius?', ['Carbon', 'Oxygen', 'Silicon', 'Sulphur'], 2],
+  ['The elements in Group 1 of the periodic table are also known as:', ['Alkali metals', 'Halogens', 'Noble gases', 'Transition metals'], 0],
+  ['The number of periods in the modern periodic table is:', ['7', '8', '18', '32'], 0],
+  ['The element with the symbol “Fe” belongs to which group of the periodic table?', ['Group 1', 'Group 8', 'Group 13', 'Group 26'], 1],
+  ['The atomic number of an element is determined by the number of:', ['Protons', 'Neutrons', 'Electrons', 'Valence electrons'], 0],
+  ['Which of the following elements is a non-metal?', ['Sodium', 'Calcium', 'Phosphorus', 'Zinc'], 2],
+  ['The element with atomic number 79 is:', ['Silver', 'Gold', 'Platinum', 'Mercury'], 1],
+  ['Which element is a noble gas?', ['Xenon', 'Magnesium', 'Selenium', 'Phosphorus'], 0],
+  ['Which element is a noble gas?', ['Argon', 'Fluorine', 'Selenium', 'Phosphorus'], 0],
+  ['Which element is the most abundant in the Earth’s atmosphere?', ['Oxygen', 'Nitrogen', 'Carbon', 'Hydrogen'], 1],
+  ['Which element is a non-metal?', ['Calcium', 'Silicon', 'Copper', 'Bromine'], 3],
+  ['Which element is a non-metal?', ['Bromine', 'Calcium', 'Silver', 'Potassium'], 0],
+  ['Which element is a non-metal?', ['Carbon', 'Aluminium', 'Silver', 'Potassium'], 0],
+  ['Which element is a metalloid?', ['Silicon', 'Calcium', 'Zinc', 'Iron'], 0],
+  ['Which element is a metalloid?', ['Phosphorus', 'Arsenic', 'Sulphur', 'Potassium'], 1],
+  ['Which element is a metalloid?', ['Boron', 'Calcium', 'Copper', 'Sodium'], 0],
+  ['Which element is a lanthanide?', ['Gadolinium', 'Uranium', 'Radium', 'Bismuth'], 0],
+  ['Which element is a lanthanide?', ['Uranium', 'Neptunium', 'Neodymium', 'Plutonium'], 2],
+  ['Which element is a synthetic (man-made) element?', ['Titanium', 'Uranium', 'Rutherfordium', 'Nickel'], 2],
+  ['Which element is a synthetic (man-made) element?', ['Americium', 'Nickel', 'Silver', 'Carbon'], 0],
+  ['Which element is a synthetic (man-made) element?', ['Plutonium', 'Nickel', 'Silver', 'Carbon'], 0],
+]
+
+const read = (rows) => rows.map(([question, options, answer]) => ({ question, options, answer }))
+
+export const QUIZ = { basic: read(BASIC), advanced: read(ADVANCED) }

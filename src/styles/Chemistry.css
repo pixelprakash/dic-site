@@ -1,0 +1,328 @@
+/* The Chemistry Lab's cards and its list of elements, on top of what all the 3D
+   places share (Place.css). */
+
+/* ── The kinds of element, in the colours of the tiles on the wall ── */
+.chem-tile--nonmetal { background: #ffc84f; }
+.chem-tile--metal { background: #1f9a51; }
+.chem-tile--metalloid { background: #cb8ae2; }
+
+.chem-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 44px; /* level with the close button */
+}
+
+.place-card .chem-title h3 {
+  padding-top: 0;
+}
+
+.chem-tile {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #000;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+/* The particles, in the colours of the balls (COLOURS in lib/chemistry/atom.js). */
+.chem-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 9px;
+  border: 1px solid var(--color-white);
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+.chem-dot--proton { background: #0048ff; }
+.chem-dot--neutron { background: #ff1900; }
+.chem-dot--electron { background: #20ff00; }
+
+.chem-facts {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.chem-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.chem-facts dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* ── Buttons ── */
+.chem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.chem-actions button,
+.chem-options button,
+.chem-counts button {
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-white);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.chem-actions button {
+  padding: 0 16px;
+}
+
+.chem-actions .is-main {
+  border-color: var(--color-dic-red-text-safe);
+  background: var(--color-dic-red-text-safe);
+}
+
+.chem-actions button:hover,
+.chem-options button:hover:not([aria-disabled='true']),
+.chem-counts button:hover:not([aria-disabled='true']) {
+  border-color: var(--color-white);
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+/* ── The atom bench ── */
+.chem-counts {
+  margin: var(--space-2) 0;
+}
+
+.chem-counts > div {
+  display: grid;
+  grid-template-columns: 1fr 44px 44px 44px;
+  align-items: center;
+  padding: 2px 0;
+  font-size: var(--text-md);
+}
+
+.chem-counts output {
+  font-weight: 700;
+  text-align: center;
+}
+
+.chem-counts button {
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+
+.chem-counts button[aria-disabled='true'] {
+  border-color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.4);
+  cursor: not-allowed;
+}
+
+.place-card .chem-verdict {
+  color: #ffb3a6;
+}
+
+.place-card .chem-verdict.is-right {
+  color: #96eb94;
+  font-weight: 700;
+}
+
+/* ── The quiz ── */
+.chem-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  margin-top: var(--space-2);
+  font-size: var(--text-md);
+}
+
+.chem-check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-dic-red);
+}
+
+.place-card .chem-tally {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.place-card p.chem-question {
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--color-white);
+  font-weight: 700;
+}
+
+.chem-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chem-options button {
+  width: 100%;
+  height: 100%;
+  padding: 8px 12px;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.chem-options button[aria-disabled='true'] {
+  cursor: default;
+}
+
+.chem-options button.is-right {
+  border-color: #96eb94;
+  background: #96eb94;
+  color: var(--color-ink);
+}
+
+.chem-options button.is-wrong {
+  border-color: #ffb3a6;
+  background: #a31405;
+}
+
+/* With a mouse the green board is the quiz; its card only shows to the keyboard. */
+.chem-quiet:not(:focus-within) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+/* ── The list of elements ── */
+.has-list .place-card {
+  visibility: hidden; /* it would show behind the list */
+}
+
+.chem-search {
+  flex: 1;
+}
+
+.chem-search label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-white);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.chem-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 0;
+  background: var(--color-ink);
+  color: var(--color-white);
+  font: inherit;
+  font-size: var(--text-md);
+}
+
+.chem-search input::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.chem-elements {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 14px 18px 18px;
+  list-style: none;
+}
+
+.chem-elements button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 0;
+  color: #000;
+  text-align: left;
+}
+
+.chem-elements strong {
+  font-size: var(--text-lg);
+  line-height: 1.2;
+}
+
+.chem-elements span {
+  font-size: var(--text-xs);
+}
+
+.chem-elements span:last-child {
+  grid-column: 1 / -1;
+}
+
+.chem-elements button:hover,
+.chem-elements button:focus-visible {
+  outline: 3px solid var(--color-white);
+  outline-offset: 0;
+}
+
+.chem-none {
+  margin: 0;
+  padding: 0 18px 18px;
+  color: var(--color-white);
+  font-size: var(--text-md);
+}
+
+@media (max-width: 700px) {
+  .chem-facts {
+    display: grid;
+    grid-template-columns: 0.85fr 1fr; /* "Atomic number" needs the wider half */
+    column-gap: var(--space-4);
+  }
+
+  .chem-facts > div {
+    gap: var(--space-2);
+  }
+
+  .chem-actions {
+    gap: var(--space-2);
+  }
+
+  .chem-actions button {
+    padding: 0 12px;
+    font-size: var(--text-sm);
+  }
+
+  /* The bench has the most to show. Its button stays in reach if that isn't all in view. */
+  .place-card.chem-bench {
+    max-height: 52%;
+    padding-bottom: 0;
+  }
+
+  .chem-bench .chem-actions {
+    position: sticky;
+    bottom: 0;
+    margin-top: var(--space-1);
+    padding: var(--space-2) 0 var(--space-3);
+    background: rgb(20, 18, 15);
+  }
+
+  .place-card .chem-verdict {
+    margin-top: var(--space-1);
+  }
+
+  .chem-facts .is-wide {
+    grid-column: 1 / -1;
+  }
+}

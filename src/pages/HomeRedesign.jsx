@@ -7,6 +7,7 @@ import FilmSlider from '../components/FilmSlider';
 // import Splash from '../components/Splash';
 import GondMuseumModal from '../components/GondMuseumModal';
 import RamappaModal from '../components/RamappaModal';
+import ChemistryModal from '../components/ChemistryModal';
 import { useFeed, useCollaborators, useTestimonials } from '../lib/cms';
 import { fmtDate, newsPath, isOpen } from '../lib/news';
 import { responsive } from '../lib/img';
@@ -207,6 +208,11 @@ export default function HomeRedesign() {
           Walk around the 13th-century temple at Palampet, meet the twelve bracket figures above its
           doorways and ring the bell to wake the Nandi. Rebuilt from DIC&rsquo;s own Oculus experience
           for the browser: explore on a computer or phone, or use a headset for the full experience.
+        </Spotlight>
+        <Spotlight id="home-chemistry" title="Chemistry Lab" img="/images/chemistry/lab.webp" Experience={ChemistryModal}>
+          Step into a school laboratory where the periodic table fills a wall. Choose any of the 118
+          elements to see its atom and hear its name, build atoms of your own, and take the quiz.
+          Made by DIC for the Oculus headset, now in the browser too.
         </Spotlight>
         <Spotlight id="home-gond" title="Gond Virtual Museum" img="/images/projects/telangana-heritage.webp" Experience={GondMuseumModal}>
           A room of Gond folk art — tiger, horse, bird and dancer motifs — as a walkable 3D
