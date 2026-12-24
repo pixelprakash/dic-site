@@ -26,6 +26,7 @@ const LOCAL_VARIANTS = {
   '/images/projects/aquaproject/aquaponics-6.webp': { widths: [600], full: 1012 },
   '/images/projects/telangana-heritage.webp': { widths: [600], full: 990 },
   '/images/projects/temple-heritage.webp': { widths: [600], full: 990 },
+  '/images/ramappa/temple.webp': { widths: [600, 1000], full: 1600 },
   '/images/research/dhoolpet-idol-makers/dhoolpet-2.webp': { widths: [600, 1000], full: 1600 },
   '/images/research/dhoolpet-idol-makers/dhoolpet-4.webp': { widths: [600, 1000], full: 1200 },
   '/images/research/dhoolpet-idol-makers/dhoolpet-5.webp': { widths: [600], full: 1067 },

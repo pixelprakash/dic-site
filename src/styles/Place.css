@@ -1,0 +1,181 @@
+/* The walkable 3D places (Ramappa Temple, Chemistry Lab): what they share beyond
+   the Gond museum's viewer and modal styles (GondMuseumViewer.css,
+   GondMuseumModal.css). */
+
+.place .gond-viewer__vr-button {
+  opacity: 1 !important; /* three.js fades it until hovered, which a headset or phone can't do */
+}
+
+/* ── Information card, for whatever the visitor has chosen ── */
+.place-card,
+.place-panel {
+  color-scheme: dark; /* dark scroll bars */
+}
+
+.place-card {
+  position: absolute;
+  left: 18px;
+  bottom: 24px;
+  z-index: 2;
+  width: min(430px, calc(100% - 36px));
+  max-height: calc(100% - 164px); /* clear of the buttons above it */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px 20px;
+  border-radius: var(--border-radius-sm);
+  background: rgba(20, 18, 15, 0.93);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--color-white);
+  animation: gondInfoCardIn 0.25s var(--ease-out);
+}
+
+.place-card:focus {
+  outline: none;
+}
+
+.place-card:focus-visible {
+  outline: 3px solid var(--color-white);
+  outline-offset: -3px;
+}
+
+.place-card__head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -20px 4px;
+  padding: 16px 12px 12px 20px;
+  background: rgb(20, 18, 15);
+}
+
+.place-card h3 {
+  margin: 0;
+  padding-top: 8px;
+  color: var(--color-white);
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+
+.place-card__close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-white);
+}
+
+.place-card__close:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.place-card__photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.place-card__photos img {
+  width: 100%;
+  height: auto;
+}
+
+.place-card p {
+  margin: 0;
+  max-width: none;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.place-card p + p {
+  margin-top: 0.8em;
+}
+
+/* ── What there is to do here, top left; the way out is top right ── */
+.place-menu {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: calc(100% - 150px);
+}
+
+.place-menu button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 100px;
+  background: rgba(20, 18, 15, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--color-white);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.place-menu button:hover:not(:disabled) {
+  background: var(--color-dic-red-text-safe);
+  color: var(--color-white);
+}
+
+.place-menu button[aria-expanded='true'] {
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.place-menu button:disabled {
+  color: rgba(255, 255, 255, 0.6);
+  cursor: not-allowed;
+}
+
+/* ── Lists of things to go to ── */
+.place-list h4 {
+  margin: 0;
+  padding: 14px 20px 0;
+  color: var(--color-white);
+  font-size: var(--text-md);
+}
+
+.place-list .gond-modal__docs-list {
+  gap: 0;
+}
+
+.place-list .gond-modal__docs-list button {
+  min-height: 44px;
+  padding-block: 8px;
+}
+
+/* On a phone the card takes the lower half, and what it is about floats above it.
+   There is nothing to walk to while reading, so the walking pad makes way. */
+@media (max-width: 700px) {
+  .place-menu {
+    max-width: calc(100% - 84px);
+  }
+
+  .place .gond-viewer__vr-button {
+    left: 18px !important; /* clear of the walking pad */
+  }
+
+  .place-card {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 46%;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .place.has-card .gond-viewer__joystick,
+  .place.has-card .gond-viewer__reticle,
+  .place.has-card .gond-viewer__prompt,
+  .place.has-card .gond-viewer__vr-button {
+    display: none !important; /* three.js sets the VR button's own */
+  }
+}

@@ -6,8 +6,10 @@ import FilmSlider from '../components/FilmSlider';
 // kept). Un-comment this import and the <Splash /> below to bring it back.
 // import Splash from '../components/Splash';
 import GondMuseumModal from '../components/GondMuseumModal';
+import RamappaModal from '../components/RamappaModal';
 import { useFeed, useCollaborators, useTestimonials } from '../lib/cms';
 import { fmtDate, newsPath, isOpen } from '../lib/news';
+import { responsive } from '../lib/img';
 import { useReveal } from '../hooks/useReveal';
 import '../styles/HomeRedesign.css';
 
@@ -29,30 +31,20 @@ const ChevronRight = () => (
   </svg>
 );
 
-/* Spotlight — one large image, one headline, one action. */
-function Spotlight() {
+/* Spotlight — one large image, one headline, one action: a walkable 3D place. */
+function Spotlight({ id, title, img, Experience, children }) {
   const [open, setOpen] = useState(false);
   return (
-    <section className="hx-spot" id="home-gond" aria-labelledby="hx-spot-heading">
-      <img
-        className="hx-spot__img"
-        src="/images/projects/telangana-heritage.webp"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
+    <section className="hx-spot" id={id} aria-labelledby={`${id}-heading`}>
+      <img className="hx-spot__img" {...responsive(img)} sizes="100vw" alt="" loading="lazy" decoding="async" />
       <div className="hx-spot__copy">
-        <h2 className="hx-display" id="hx-spot-heading">Gond Virtual Museum</h2>
-        <p className="hx-spot__text">
-          A room of Gond folk art — tiger, horse, bird and dancer motifs — as a walkable 3D
-          gallery, rebuilt from DIC&rsquo;s original Oculus experience for the browser. Look around
-          on desktop, or use a headset for the full experience.
-        </p>
+        <h2 className="hx-display" id={`${id}-heading`}>{title}</h2>
+        <p className="hx-spot__text">{children}</p>
         <button type="button" className="hx-btn" onClick={() => setOpen(true)}>
           Launch the experience <span aria-hidden="true">&rarr;</span>
         </button>
       </div>
-      <GondMuseumModal isOpen={open} onClose={() => setOpen(false)} />
+      <Experience isOpen={open} onClose={() => setOpen(false)} />
     </section>
   );
 }
@@ -211,7 +203,16 @@ export default function HomeRedesign() {
       <div className="home-sheet hx">
         <FilmSlider />
         <WhoWeAre />
-        <Spotlight />
+        <Spotlight id="home-ramappa" title="Ramappa Temple" img="/images/ramappa/temple.webp" Experience={RamappaModal}>
+          Walk around the 13th-century temple at Palampet, meet the twelve bracket figures above its
+          doorways and ring the bell to wake the Nandi. Rebuilt from DIC&rsquo;s own Oculus experience
+          for the browser: explore on a computer or phone, or use a headset for the full experience.
+        </Spotlight>
+        <Spotlight id="home-gond" title="Gond Virtual Museum" img="/images/projects/telangana-heritage.webp" Experience={GondMuseumModal}>
+          A room of Gond folk art — tiger, horse, bird and dancer motifs — as a walkable 3D
+          gallery, rebuilt from DIC&rsquo;s original Oculus experience for the browser. Look around
+          on desktop, or use a headset for the full experience.
+        </Spotlight>
         <NewsRow />
         <TestimonialsPanel />
         <Collaborators />
