@@ -384,7 +384,8 @@
   letter-spacing: 0;
 }
 
-.hx-who__actions {
+.hx-who__actions,
+.hx-spot__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;

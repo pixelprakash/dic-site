@@ -19,6 +19,7 @@ const NAMES = {
   about: 'About',
   research: 'Research',
   projects: 'Projects',
+  experiences: 'Experiences',
   people: 'People',
   education: 'Education',
   practices: 'Practices',

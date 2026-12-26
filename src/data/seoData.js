@@ -35,6 +35,11 @@ export const ROUTE_META = {
     description:
       'Products and programmes delivered by the Design Innovation Centre, IIT Hyderabad, across cultural heritage, mobility, education and sustainable design.',
   },
+  '/experiences': {
+    title: 'Experiences — DIC · IITH',
+    description:
+      'Walk around 3D places made by the Design Innovation Centre, IIT Hyderabad, in a browser or a headset: the Ramappa Temple, a chemistry lab, a rooftop air taxi vertiport and a museum of Gond art.',
+  },
   '/people': {
     title: 'People — DIC · IITH',
     description:

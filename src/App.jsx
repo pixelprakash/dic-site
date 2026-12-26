@@ -36,6 +36,7 @@ const People = lazyPage(() => import('./pages/People'));
 const PersonProfile = lazyPage(() => import('./pages/PersonProfile'));
 const Research = lazyPage(() => import('./pages/Research'));
 const Projects = lazyPage(() => import('./pages/Projects'));
+const Experiences = lazyPage(() => import('./pages/Experiences'));
 const Education = lazyPage(() => import('./pages/Education'));
 const Contact = lazyPage(() => import('./pages/Contact'));
 const Nodal = lazyPage(() => import('./pages/Nodal'));
@@ -69,6 +70,7 @@ const PAGE_ROUTES = [
   ['/research/:slug', ResearchDetail],
   ['/projects', Projects],
   ['/projects/:slug', ProjectDetail],
+  ['/experiences', Experiences],
   ['/education', Education],
   ['/contact', Contact],
   ['/practices', Practices],
@@ -99,7 +101,7 @@ export function preloadRoute(pathname) {
 // Once the first page has loaded and the browser is idle, quietly fetch the
 // main sections' code, so clicking through the navbar swaps pages instantly
 // instead of showing the loader while each one downloads.
-const PREFETCH = [People, Research, Projects, Education, Nodal, News, Contact];
+const PREFETCH = [People, Research, Projects, Experiences, Education, Nodal, News, Contact];
 function usePrefetchRoutes() {
   useEffect(() => {
     const run = () => PREFETCH.forEach((Page) => Page.preload().catch(() => {}));

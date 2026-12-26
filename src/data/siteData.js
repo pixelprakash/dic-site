@@ -8,6 +8,7 @@ import { RESEARCH_PROJECTS } from './researchProjectsData.js';
 import { BLOG_POSTS } from './blogsData.js';
 import { CONFERENCES } from './conferencesData.js';
 import { CENTRES, EVENTS as NODAL_EVENTS } from './nodalData.js';
+import { EXPERIENCES } from './experiencesData.js';
 
 const MEMBER_CATEGORY_LABELS = Object.fromEntries(MEMBER_CATEGORIES.map((c) => [c.id, c.label]));
 
@@ -551,6 +552,7 @@ export function buildSearchIndex(live = {}) {
     category: "FAQ",
   })),
   { id: "page-contact", title: "Contact DIC", desc: "Get in touch with the team", path: "/contact", category: "Menu" },
+  { id: "page-experiences", title: "All experiences", desc: "Every 3D place made by DIC, to walk around in a browser or a headset", path: "/experiences", category: "Experience" },
   { id: "page-courses", title: "Courses and admission enquiries", desc: "To apply or enrol in a DIC course, ask the Centre about eligibility and dates", path: "/education", hash: "#enquire", category: "Education" },
 
   // Placeholder stand-in cards (no confirmed person yet) are excluded —
@@ -573,6 +575,15 @@ export function buildSearchIndex(live = {}) {
     desc: p.tagline,
     path: `/projects/${p.slug}`,
     category: "Project",
+  })),
+
+  ...EXPERIENCES.map((e) => ({
+    id: `experience-${e.id}`,
+    title: e.title,
+    desc: e.text,
+    path: "/experiences",
+    hash: `#${e.id}`,
+    category: "Experience",
   })),
 
   ...researchProjects.filter((r) => !r.hidden).map((r) => ({

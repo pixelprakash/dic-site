@@ -43,7 +43,7 @@ const centre = { '@type': 'ResearchOrganization', name: ORGANIZATION_LD.name, ur
 
 /* ── The pages ── */
 const PAGE_FILES = {
-  '/': 'HomeRedesign', '/about': 'About', '/research': 'Research', '/projects': 'Projects',
+  '/': 'HomeRedesign', '/about': 'About', '/research': 'Research', '/projects': 'Projects', '/experiences': 'Experiences',
   '/people': 'People', '/education': 'Education', '/practices': 'Practices', '/nodal': 'Nodal',
   '/contact': 'Contact', '/news': 'News', '/events': 'Events', '/workshops': 'Workshops',
   '/conferences': 'Conferences', '/conferences/fourth-all-india-dic-meet': 'FourthDicMeet', '/blogs': 'Blogs',

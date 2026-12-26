@@ -32,7 +32,8 @@ const ChevronRight = () => (
   </svg>
 );
 
-/* Spotlight — one large image, one headline, one action: a walkable 3D place. */
+/* Spotlight — one large image, one headline: a walkable 3D place to launch, and
+   the way to the page that has all of them. */
 function Spotlight({ id, title, img, Experience, children }) {
   const [open, setOpen] = useState(false);
   return (
@@ -41,9 +42,12 @@ function Spotlight({ id, title, img, Experience, children }) {
       <div className="hx-spot__copy">
         <h2 className="hx-display" id={`${id}-heading`}>{title}</h2>
         <p className="hx-spot__text">{children}</p>
-        <button type="button" className="hx-btn" onClick={() => setOpen(true)}>
-          Launch the experience <span aria-hidden="true">&rarr;</span>
-        </button>
+        <div className="hx-spot__actions">
+          <button type="button" className="hx-btn" onClick={() => setOpen(true)}>
+            Launch the experience <span aria-hidden="true">&rarr;</span>
+          </button>
+          <Link className="hx-btn hx-btn--ghost" to="/experiences">See all experiences <span aria-hidden="true">&rarr;</span></Link>
+        </div>
       </div>
       <Experience isOpen={open} onClose={() => setOpen(false)} />
     </section>

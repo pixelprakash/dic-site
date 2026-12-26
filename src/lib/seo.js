@@ -24,7 +24,7 @@ const meta = (attr, name) =>
 const absolute = (path) => (/^https?:\/\//.test(path) ? path : `${SITE.url}${path}`);
 
 const LABELS = {
-  about: 'About', research: 'Research', projects: 'Projects', people: 'People', education: 'Education',
+  about: 'About', research: 'Research', projects: 'Projects', experiences: 'Experiences', people: 'People', education: 'Education',
   practices: 'Practices', nodal: 'DIC Nodal', contact: 'Contact', news: 'News', events: 'Events',
   workshops: 'Workshops', conferences: 'Conferences', blogs: 'Blogs',
 };

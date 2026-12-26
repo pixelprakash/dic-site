@@ -1,0 +1,71 @@
+/* The Experiences page: every 3D place as one large picture, a few words and a button. */
+.experiences {
+  padding: var(--section-y) var(--page-gutter);
+}
+
+.experiences__how {
+  max-width: 62ch;
+  margin: 0 0 clamp(32px, 4vw, 56px);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.experiences__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(48px, 5vw, 80px) clamp(24px, 3vw, 48px);
+}
+
+.experience {
+  position: relative; /* for the button that covers it */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  scroll-margin-top: 96px; /* clear of the menu bar, for a link straight to it */
+}
+
+.experience__img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--color-sand);
+}
+
+.experience h2 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--fs-heading);
+  line-height: 1.1;
+}
+
+.experience p {
+  max-width: 56ch;
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+.experience__launch {
+  margin-top: auto; /* the buttons of a row line up */
+}
+
+.experience__launch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* The focus ring goes round the button, not the whole card. */
+.experience__launch:focus-visible::after {
+  outline: none;
+}
+
+.experience:hover .experience__launch {
+  background: var(--color-dic-red);
+  border-color: var(--color-dic-red);
+}
+
+@media (max-width: 760px) {
+  .experiences__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
