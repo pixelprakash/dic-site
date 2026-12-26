@@ -19,6 +19,7 @@ import { createAtom } from './atom'
 import { createBench } from './bench'
 import { createBenchtop } from './benchtop'
 import * as boards from './boards'
+import { createBoard, loadLettering } from '../boards'
 import { createQuiz } from './quiz'
 import { floorAt, furnish, topAt } from './room'
 import { createSound } from './sound'
@@ -45,7 +46,7 @@ export async function createChemistryScene({ container, signal, on }) {
       stage.loadModel(`${DIR}lab.glb`, MODEL_BYTES, on.progress),
       fetch(`${DIR}lab.json`, { signal }).then((res) => (res.ok ? res.json() : Promise.reject(new Error(`lab.json: ${res.status}`)))),
       stage.ktx2.loadAsync(`${DIR}tiles.ktx2`),
-      boards.loadLettering(),
+      loadLettering(),
     ])
     stopIfClosed()
 
@@ -55,11 +56,11 @@ export async function createChemistryScene({ container, signal, on }) {
     const table = createTable(stage, picture)
     const atom = createAtom(stage)
 
-    const easel = boards.createBoard(stage, { width: 1.35, height: 0.68, sharp: 1066, at: at(3.912, 1.367, 3.196), facing: at(0.386, 0.067, -0.92) })
-    const benchBoard = boards.createBoard(stage, { width: 1.02, height: 0.68, sharp: 1040, at: at(6.857, 1.25, -4.888), facing: at(-0.489, 0.067, 0.87) })
-    const greenBoard = boards.createBoard(stage, { width: 4.9, height: 1.75, sharp: 418, at: at(-8.5, 1.985, 0), facing: at(1, 0, 0) })
-    const clock = boards.createBoard(stage, { width: 0.5, height: 0.18, sharp: 418, at: at(-8.498, 2.72, -2.05), facing: at(1, 0, 0) })
-    const cover = boards.createBoard(stage, { width: 2.4, height: 0.9, sharp: 418, at: at(8.53, 1.9, 0), facing: at(-1, 0, 0) })
+    const easel = createBoard(stage, { width: 1.35, height: 0.68, sharp: 1066, at: at(3.912, 1.367, 3.196), facing: at(0.386, 0.067, -0.92) })
+    const benchBoard = createBoard(stage, { width: 1.02, height: 0.68, sharp: 1040, at: at(6.857, 1.25, -4.888), facing: at(-0.489, 0.067, 0.87) })
+    const greenBoard = createBoard(stage, { width: 4.9, height: 1.75, sharp: 418, at: at(-8.5, 1.985, 0), facing: at(1, 0, 0) })
+    const clock = createBoard(stage, { width: 0.5, height: 0.18, sharp: 418, at: at(-8.498, 2.72, -2.05), facing: at(1, 0, 0) })
+    const cover = createBoard(stage, { width: 2.4, height: 0.9, sharp: 418, at: at(8.53, 1.9, 0), facing: at(-1, 0, 0) })
     const drawnOn = [easel, benchBoard, greenBoard, cover]
 
     // ── Going places on a screen. In a headset the visitor moves; nothing moves them ──

@@ -1,8 +1,9 @@
 // What the walkable 3D places on this site share: drawing, looking around, walking
 // and clicking on a screen; pointing, teleporting and turning in a headset.
 //
-// Used by lib/ramappaScene.js and lib/chemistry/scene.js. Loaded on demand along
-// with them, so none of this (or three.js) is part of an ordinary page visit.
+// Used by lib/ramappaScene.js, lib/chemistry/scene.js and lib/dragonfly/scene.js.
+// Loaded on demand along with them, so none of this (or three.js) is part of an
+// ordinary page visit.
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'

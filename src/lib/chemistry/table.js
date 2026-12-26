@@ -1,7 +1,8 @@
 // The periodic table on the lab's wall: 118 tiles, cut from one picture.
 import * as THREE from 'three'
 import { ELEMENTS } from '../../data/chemistryElements'
-import { createBoard, paintKey, paintTitle } from './boards'
+import { createBoard } from '../boards'
+import { paintKey, paintTitle } from './boards'
 
 // The app lays the table out in units of its own, from the middle of the wall.
 const WALL = 8.537

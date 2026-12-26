@@ -3,7 +3,8 @@
 import * as THREE from 'three'
 import { SHELLS, SUPPLY } from './bench'
 import { ballMaterial, COLOURS, isProton, pack, ringMesh } from './atom'
-import { createBoard, paintPlate } from './boards'
+import { createBoard } from '../boards'
+import { paintPlate } from './boards'
 
 const CENTRE = new THREE.Vector3(5.327, 1.262, -4.892)
 const BALL = 0.05
