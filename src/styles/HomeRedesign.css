@@ -463,7 +463,13 @@
   }
 }
 
-/* ── Testimonials ── */
+/* ── Testimonials ──
+   Off-white between the black news and the grey logos, with a full band's room below. */
+.hx-panel--quote {
+  padding-bottom: var(--hx-gap);
+  background: var(--color-cream);
+}
+
 .hx-panel--quote .hx-panel__head {
   grid-template-columns: 1fr auto;
 }

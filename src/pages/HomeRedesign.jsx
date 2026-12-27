@@ -93,7 +93,8 @@ function NewsRow() {
   );
 }
 
-/* Testimonials — a grey panel: giant heading, one large quote, the person beside it. */
+/* Testimonials — an off-white panel, so it stands apart from the grey one below it:
+   giant heading, one large quote, the person beside it. */
 function TestimonialsPanel() {
   const testimonials = useTestimonials();
   const [index, setIndex] = useState(0);
@@ -213,15 +214,15 @@ export default function HomeRedesign() {
           doorways and ring the bell to wake the Nandi. Rebuilt from DIC&rsquo;s own Oculus experience
           for the browser: explore on a computer or phone, or use a headset for the full experience.
         </Spotlight>
-        <Spotlight id="home-chemistry" title="Chemistry Lab" img="/images/chemistry/lab.webp" Experience={ChemistryModal}>
-          Step into a school laboratory where the periodic table fills a wall. Choose any of the 118
-          elements to see its atom and hear its name, build atoms of your own, and take the quiz.
-          Made by DIC for the Oculus headset, now in the browser too.
-        </Spotlight>
         <Spotlight id="home-gond" title="Gond Virtual Museum" img="/images/projects/telangana-heritage.webp" Experience={GondMuseumModal}>
           A room of Gond folk art — tiger, horse, bird and dancer motifs — as a walkable 3D
           gallery, rebuilt from DIC&rsquo;s original Oculus experience for the browser. Look around
           on desktop, or use a headset for the full experience.
+        </Spotlight>
+        <Spotlight id="home-chemistry" title="Chemistry Lab" img="/images/chemistry/lab.webp" Experience={ChemistryModal}>
+          Step into a school laboratory where the periodic table fills a wall. Choose any of the 118
+          elements to see its atom and hear its name, build atoms of your own, and take the quiz.
+          Made by DIC for the Oculus headset, now in the browser too.
         </Spotlight>
         <NewsRow />
         <TestimonialsPanel />
