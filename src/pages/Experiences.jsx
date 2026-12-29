@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ChemistryModal from '../components/ChemistryModal';
 import DragonflyModal from '../components/DragonflyModal';
 import GondMuseumModal from '../components/GondMuseumModal';
+import MedakModal from '../components/MedakModal';
 import RamappaModal from '../components/RamappaModal';
 import { EXPERIENCES } from '../data/experiencesData';
 import { responsive } from '../lib/img';
@@ -10,6 +11,7 @@ import '../styles/Experiences.css';
 // What opens each place, by its id. The 3D itself is only fetched when it is opened.
 const MODALS = {
   'ramappa-temple': RamappaModal,
+  'medak-cathedral': MedakModal,
   'chemistry-lab': ChemistryModal,
   'dragonfly-air-taxi': DragonflyModal,
   'gond-virtual-museum': GondMuseumModal,

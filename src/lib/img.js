@@ -19,6 +19,7 @@ const LOCAL_VARIANTS = {
   '/images/image7.webp': { widths: [600, 1000], full: 1600 },
   '/images/image84.webp': { widths: [600, 1000], full: 1200 },
   '/images/image85.webp': { widths: [600, 1000], full: 1200 },
+  '/images/medak/cathedral.webp': { widths: [600, 1000], full: 1600 },
   '/images/projects/ai-ar-vr-learning-models.webp': { widths: [600], full: 858 },
   '/images/projects/aquaproject/aquaponics-1.webp': { widths: [600, 1000], full: 1800 },
   '/images/projects/aquaproject/aquaponics-2.webp': { widths: [600, 1000], full: 1800 },

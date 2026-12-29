@@ -8,6 +8,7 @@
 // gone, since the page fades by itself. And its sound, which had been taken from
 // someone else's news report, is replaced by one made for it.
 import * as THREE from 'three'
+import { createVeil } from '../walkthrough'
 
 const DIR = '/videos/dragonfly/'
 const LARGE = { file: 'flight-4k.mp4', codecs: 'avc1.640033', width: 3840, height: 1920, bitrate: 5.4e6 }
@@ -43,23 +44,8 @@ export async function createFlight(stage, { large, changed, failed }) {
   film.visible = false
   film.frustumCulled = false
 
-  const dark = { value: 0 }
-  const veil = new THREE.Mesh(
-    new THREE.PlaneGeometry(2, 2),
-    new THREE.ShaderMaterial({
-      uniforms: { dark },
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-      vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }', // over the whole picture, for either eye
-      fragmentShader: 'uniform float dark;\nvoid main() { gl_FragColor = vec4(0.0, 0.0, 0.0, dark); }',
-    })
-  )
-  veil.frustumCulled = false
-  veil.renderOrder = 100
-  veil.visible = false
-  let closing = false
-  scene.add(film, veil)
+  scene.add(film)
+  const veil = createVeil(scene, FADE)
 
   let under = false // a flight is on, or about to be
   let shown = -1
@@ -157,12 +143,9 @@ export async function createFlight(stage, { large, changed, failed }) {
     get over() { return video.ended || video.duration - video.currentTime < FADE },
 
     // ── Fading to black and back ──
-    dim: () => { closing = true },
-    clear: () => { closing = false },
-    get isDark() { return dark.value === 1 },
-    fade(dt) {
-      dark.value = THREE.MathUtils.clamp(dark.value + (closing ? dt : -dt) / FADE, 0, 1)
-      veil.visible = dark.value > 0
-    },
+    dim: veil.dim,
+    clear: veil.clear,
+    get isDark() { return veil.isDark },
+    fade: veil.fade,
   }
 }

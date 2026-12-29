@@ -84,7 +84,7 @@ export default function DragonflyViewer({ back }) {
     : trouble && 'The flight couldn’t be played. Please check your connection and try again.'
 
   return (
-    <div className={`gond-viewer gond-viewer--fill place dragonfly ${status === 'ready' ? 'is-ready' : ''} ${flying ? 'is-flying' : ''}`}>
+    <div className={`gond-viewer gond-viewer--fill place dragonfly ${status === 'ready' ? 'has-view' : 'is-loading'} ${flying ? 'is-flying' : ''}`}>
       <div className="gond-viewer__stage" ref={stageRef}>
         {(status !== 'ready' || !entered) && (
           <PlaceWelcome title="Dragonfly Air Taxi" status={status} progress={progress} action="Enter the vertiport" onEnter={() => setEntered(true)}>

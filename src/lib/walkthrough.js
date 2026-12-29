@@ -1,7 +1,8 @@
 // What the walkable 3D places on this site share: drawing, looking around, walking
 // and clicking on a screen; pointing, teleporting and turning in a headset.
 //
-// Used by lib/ramappaScene.js, lib/chemistry/scene.js and lib/dragonfly/scene.js.
+// Used by lib/ramappaScene.js and the scene.js of lib/chemistry, lib/dragonfly and
+// lib/medak.
 // Loaded on demand along with them, so none of this (or three.js) is part of an
 // ordinary page visit.
 import * as THREE from 'three'
@@ -119,6 +120,37 @@ export function createStage({ container, signal, fov = 72, far = 100 }) {
   return { container, phone, calm, undo, listen, dispose, stopIfClosed, scene, camera, rig, renderer, canvas, ktx2, loadModel, keepUp }
 }
 
+/* A black veil over the whole picture, for a change of place: dim() and clear() start
+   it fading in and out over `seconds`, fade(dt) carries it on every frame. */
+export function createVeil(scene, seconds) {
+  const dark = { value: 0 }
+  const veil = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      uniforms: { dark },
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }', // over the whole picture, for either eye
+      fragmentShader: 'uniform float dark;\nvoid main() { gl_FragColor = vec4(0.0, 0.0, 0.0, dark); }',
+    })
+  )
+  veil.frustumCulled = false
+  veil.renderOrder = 100
+  veil.visible = false
+  scene.add(veil)
+  let closing = false
+  return {
+    dim: () => { closing = true },
+    clear: () => { closing = false },
+    get isDark() { return dark.value === 1 },
+    fade(dt) {
+      dark.value = THREE.MathUtils.clamp(dark.value + (closing ? dt : -dt) / seconds, 0, 1)
+      veil.visible = dark.value > 0
+    },
+  }
+}
+
 /* Everything a visitor does with their hands and feet.
 
    place describes the surroundings:
@@ -127,6 +159,7 @@ export function createStage({ container, signal, fov = 72, far = 100 }) {
      turn             how far the right stick turns a headset visitor, in radians
      floorAt(x, z)    height of the floor, or null where nobody can stand
      topAt(x, z)      how high whatever stands there reaches; a thrown pointer passes over it
+     throwSpeed       how hard it is thrown, in metres a second; 8.5 reaches some 8 m
      targetUnder(ray, hit)   what a ray points at (or null); sets `hit` to where
      choose(target)   a click, or the trigger let go
      aimed(target)    the thing being pointed at has changed; may be null
@@ -141,7 +174,7 @@ export function createStage({ container, signal, fov = 72, far = 100 }) {
      session(started) a headset was put on or taken off */
 export function createControls(stage, place) {
   const { container, listen, undo, stopIfClosed, scene, camera, rig, renderer, canvas } = stage
-  const { floorAt, targetUnder, start, turn = Math.PI / 4, walkSpeed = 2.6, runSpeed = 5.2, aimEvery = 5 } = place
+  const { floorAt, targetUnder, start, turn = Math.PI / 4, walkSpeed = 2.6, runSpeed = 5.2, throwSpeed = 8.5, aimEvery = 5 } = place
   const eye = new THREE.Vector3()
   const hit = new THREE.Vector3()
   const forward = new THREE.Vector3()
@@ -193,6 +226,21 @@ export function createControls(stage, place) {
     yaw = view.yaw ?? yaw
     pitch = view.pitch ?? pitch
     applyLook()
+  }
+  /* Which way the visitor faces, on a screen or in a headset. */
+  const heading = () => {
+    camera.getWorldDirection(forward)
+    return Math.atan2(-forward.x, -forward.z)
+  }
+  /* Puts them down somewhere else at once, facing the way the view does. */
+  const putDown = (view) => {
+    if (!renderer.xr.isPresenting) {
+      look(view)
+      return
+    }
+    rig.rotation.y += view.yaw - heading()
+    rig.updateMatrixWorld(true)
+    placeAt(view.x, view.z)
   }
   const glideTo = (view, seconds) => {
     if (stage.calm) {
@@ -329,7 +377,7 @@ export function createControls(stage, place) {
       let n = 0
       for (; n < ARC; n += 1) {
         const t = n * 0.04
-        at3.copy(origin).addScaledVector(direction, 8.5 * t)
+        at3.copy(origin).addScaledVector(direction, throwSpeed * t)
         at3.y -= 4.9 * t * t
         at.setXYZ(n, at3.x, at3.y, at3.z)
         const f = floorAt(at3.x, at3.z)
@@ -436,9 +484,11 @@ export function createControls(stage, place) {
   }
   listen(window, 'resize', resize)
 
+  let onScreen = camera.fov // three.js leaves the headset's own angle behind
   listen(renderer.xr, 'sessionstart', () => {
     glide = null
     place.session?.(true)
+    onScreen = camera.fov
     rig.rotation.y = yaw
     camera.rotation.set(0, 0, 0)
   })
@@ -454,6 +504,7 @@ export function createControls(stage, place) {
     camera.position.set(0, EYE_HEIGHT, 0)
     camera.updateMatrixWorld(true)
     placeAt(eye.x, eye.z)
+    camera.fov = onScreen
     resize()
   })
 
@@ -505,6 +556,8 @@ export function createControls(stage, place) {
     stick,
     point,
     placeAt,
+    putDown,
+    heading,
     look,
     glideTo,
     view,

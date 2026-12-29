@@ -9,6 +9,12 @@ export const EXPERIENCES = [
     image: '/images/ramappa/temple.webp',
   },
   {
+    id: 'medak-cathedral',
+    title: 'Medak Cathedral',
+    text: 'Walk up the garden path to Medak Church, consecrated on Christmas Day in 1924, and all the way round it. Signs along the way tell its story.',
+    image: '/images/medak/cathedral.webp',
+  },
+  {
     id: 'chemistry-lab',
     title: 'Chemistry Lab',
     text: 'Step into a school laboratory where the periodic table fills a wall. Choose any of the 118 elements to see its atom and hear its name, build atoms of your own, and take the quiz.',
