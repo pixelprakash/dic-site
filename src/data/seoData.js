@@ -38,7 +38,7 @@ export const ROUTE_META = {
   '/experiences': {
     title: 'Experiences — DIC · IITH',
     description:
-      'Walk around 3D places made by the Design Innovation Centre, IIT Hyderabad, in a browser or a headset: the Ramappa Temple, Medak Cathedral, a chemistry lab, a rooftop air taxi vertiport and a museum of Gond art.',
+      'Walk around 3D places made by the Design Innovation Centre, IIT Hyderabad, in a browser or a headset: the Ramappa and Kalpaguru temples, Medak Cathedral, a chemistry lab, a rooftop air taxi vertiport and a museum of Gond art.',
   },
   '/people': {
     title: 'People — DIC · IITH',

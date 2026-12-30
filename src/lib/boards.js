@@ -1,7 +1,7 @@
 // Flat boards inside a 3D place that are drawn on like paper and can have buttons.
 // In a headset, where the page's own cards can't be seen, they stand in for them.
 //
-// Used by lib/chemistry (its easels and its green board), lib/dragonfly and lib/medak
+// Used by lib/chemistry (its easels and its green board), lib/dragonfly and lib/outdoors
 // (its signs).
 import * as THREE from 'three'
 

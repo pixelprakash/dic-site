@@ -1,8 +1,8 @@
 // What the walkable 3D places on this site share: drawing, looking around, walking
 // and clicking on a screen; pointing, teleporting and turning in a headset.
 //
-// Used by lib/ramappaScene.js and the scene.js of lib/chemistry, lib/dragonfly and
-// lib/medak.
+// Used by lib/ramappaScene.js, the scene.js of lib/chemistry and lib/dragonfly, and
+// lib/outdoors.
 // Loaded on demand along with them, so none of this (or three.js) is part of an
 // ordinary page visit.
 import * as THREE from 'three'

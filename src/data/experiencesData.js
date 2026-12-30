@@ -15,6 +15,12 @@ export const EXPERIENCES = [
     image: '/images/medak/cathedral.webp',
   },
   {
+    id: 'kalpaguru-temple',
+    title: 'Kalpaguru Temple',
+    text: 'Walk round the Kasi Vishweshwara temple by the river Manjeera, with its three shrines from the time of the Kakatiya kings, and step into the stone pavilion of the Nandi.',
+    image: '/images/kalpaguru/temple.webp',
+  },
+  {
     id: 'chemistry-lab',
     title: 'Chemistry Lab',
     text: 'Step into a school laboratory where the periodic table fills a wall. Choose any of the 118 elements to see its atom and hear its name, build atoms of your own, and take the quiz.',

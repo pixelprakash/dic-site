@@ -1,11 +1,12 @@
-// The plants of the garden at Medak: how each kind is built out of flat cards that
-// carry a picture of leaves, grass or flowers. Like garden.js, plain numbers only.
+// The plants of the outdoor places: how each kind is built out of flat cards that
+// carry a picture of leaves, grass or flowers. Plain numbers only, no three.js: the tool
+// that worked out the light on the ground ahead of time reads them too.
 //
-// The pictures are cells of one sheet, four by four, drawn for this place. Each shape
+// The pictures are cells of one sheet, four by four, drawn for Medak. Each shape
 // comes as { position, normal, uv, shade, index }; `shade` darkens what lies deep
 // inside the leaves, and `normal` points out of the plant as a whole, so that a tree
 // is lit like one rounded thing and not like a heap of cards.
-import { chances } from './garden'
+import { chances } from './chances'
 
 const CELLS = 4
 const [LONG, SMALL, HEDGE, PURPLE] = [0, 1, 2, 3]

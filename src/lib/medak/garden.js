@@ -3,20 +3,11 @@
 // The app's garden comes from a paid plant kit that can't be passed on over the web,
 // so this is a new one in the same places: tall trees in rows and clipped hedges along
 // the path, beds of flowers by kind and colour round the church, a wide meadow with
-// low hills beyond. The plants themselves are in plants.js.
+// low hills beyond. The plants themselves are in lib/outdoors/plants.js.
 //
 // Plain numbers and no three.js: the tool that worked out the light on the ground
 // ahead of time read the same list, which is why the shadows lie under the trees.
-
-/* The same row of chances every time, so that the garden never changes. */
-export function chances(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
+import { chances } from '../outdoors/chances'
 
 const inside = (outline, x, z) => {
   let yes = false
@@ -131,7 +122,7 @@ export const SHRUBS = shrubs()
 export const THICK = [...SHRUBS.green, ...SHRUBS.purple].map(({ x, z, size }) => [x, z, size * 1.05])
 
 /* ── Flowers and grass ── */
-// Kinds are cells of the picture sheet, see plants.js.
+// Kinds are cells of the picture sheet, see lib/outdoors/plants.js.
 const [GRASS, DRY, CLOVER, SHORT, POPPY, MAUVE, BLUE, WHITE, YELLOW, GOLD, RED, SPIKE] = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]
 // [kinds, metres between plants, outline]

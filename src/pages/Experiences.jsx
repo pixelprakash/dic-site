@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ChemistryModal from '../components/ChemistryModal';
 import DragonflyModal from '../components/DragonflyModal';
 import GondMuseumModal from '../components/GondMuseumModal';
+import KalpaguruModal from '../components/KalpaguruModal';
 import MedakModal from '../components/MedakModal';
 import RamappaModal from '../components/RamappaModal';
 import { EXPERIENCES } from '../data/experiencesData';
@@ -12,6 +13,7 @@ import '../styles/Experiences.css';
 const MODALS = {
   'ramappa-temple': RamappaModal,
   'medak-cathedral': MedakModal,
+  'kalpaguru-temple': KalpaguruModal,
   'chemistry-lab': ChemistryModal,
   'dragonfly-air-taxi': DragonflyModal,
   'gond-virtual-museum': GondMuseumModal,
