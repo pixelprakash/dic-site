@@ -1,9 +1,64 @@
-/* The walkable 3D places (Ramappa Temple, Chemistry Lab): what they share beyond
-   the Gond museum's viewer and modal styles (GondMuseumViewer.css,
-   GondMuseumModal.css). */
+/* The walkable 3D places (Ramappa Temple, Chemistry Lab, Dragonfly Air Taxi, Medak
+   Cathedral): what they share beyond the Gond museum's viewer and modal styles
+   (GondMuseumViewer.css, GondMuseumModal.css). */
 
 .place .gond-viewer__vr-button {
   opacity: 1 !important; /* three.js fades it until hovered, which a headset or phone can't do */
+}
+
+/* ── Welcome, where the place itself shows behind the card once it has loaded ── */
+.place.has-view .gond-viewer__overlay {
+  background: none;
+}
+
+.place.has-view .gond-viewer__welcome {
+  margin: auto auto auto clamp(0px, 5vw, 80px);
+  padding: 28px;
+  background: rgba(20, 18, 15, 0.93);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.place.is-loading .gond-viewer__vr-button {
+  display: none !important; /* three.js sets the button's own */
+}
+
+/* A phone held sideways: the card down one side, the place beside it. */
+@media (min-width: 701px) and (max-height: 480px) {
+  .place.has-view .gond-viewer__overlay {
+    padding: 0;
+  }
+
+  .place.has-view .gond-viewer__welcome {
+    justify-content: center;
+    gap: 14px;
+    width: min(440px, 55%);
+    min-height: 100%;
+    margin: 0 auto 0 0;
+    padding: 16px 24px;
+    border-width: 0 1px 0 0;
+  }
+
+  .place.has-view .gond-viewer__welcome h2 {
+    font-size: 1.75rem;
+  }
+
+  .place.has-view .gond-viewer__welcome dl {
+    gap: 6px 16px;
+  }
+}
+
+/* Held upright: the place above, the card below. */
+@media (max-width: 700px) {
+  .place.has-view .gond-viewer__overlay {
+    padding: 0;
+  }
+
+  .place.has-view .gond-viewer__welcome {
+    width: 100%;
+    margin: auto 0 0;
+    padding: 20px;
+    border-width: 1px 0 0;
+  }
 }
 
 /* ── Information card, for whatever the visitor has chosen ── */

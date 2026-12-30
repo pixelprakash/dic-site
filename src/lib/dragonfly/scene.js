@@ -36,7 +36,7 @@ const SUN_IN_SKY = -0.641
 // with: from which way, how steeply down (radians), how much is on show (metres
 // across), and how high in the picture. `clear` is what the welcome card covers, in
 // pixels, at the left of the picture; on a phone held upright it is at the bottom.
-// Dragonfly.css has the same three.
+// Place.css has the same three.
 const AIR = {
   way: -0.95,
   wide: { lens: 42, steep: 0.27, across: 88, above: -0.06, clear: 540 },
@@ -227,19 +227,6 @@ export async function createDragonflyScene({ container, signal, on }) {
     }
 
     // ── Getting about ──
-    const heading = () => {
-      camera.getWorldDirection(forward)
-      return Math.atan2(-forward.x, -forward.z)
-    }
-    const putDown = (view) => {
-      if (!controls.inHeadset) {
-        controls.look(view)
-        return
-      }
-      rig.rotation.y += view.yaw - heading()
-      rig.updateMatrixWorld(true)
-      controls.placeAt(view.x, view.z)
-    }
     const goTo = (i) => {
       if (jump) return // on the way somewhere already
       const to = port.stands[i]
@@ -399,7 +386,7 @@ export async function createDragonflyScene({ container, signal, on }) {
         if (t === 1) arrive()
       } else if (phase === 'roof') {
         if (jump && flight.isDark) {
-          putDown(jump)
+          controls.putDown(jump)
           jump = null
           flight.clear()
         }
@@ -420,7 +407,7 @@ export async function createDragonflyScene({ container, signal, on }) {
           change('flying')
           scene.background = null
           if (!controls.inHeadset) controls.look({ pitch: -0.05 })
-          flight.show(controls.inHeadset ? heading() : controls.yaw)
+          flight.show(controls.heading())
           flight.clear()
           if (controls.inHeadset) showControls()
         }
@@ -445,7 +432,7 @@ export async function createDragonflyScene({ container, signal, on }) {
           board.mesh.visible = false
           near = aboard = null
           change('roof')
-          putDown(START)
+          controls.putDown(START)
           sounds.quiet(false)
           flight.clear()
         }
