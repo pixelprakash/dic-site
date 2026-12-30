@@ -65,7 +65,7 @@
 }
 
 /* Center reticle — a quiet dot most of the time; grows and turns brand-red
-   the instant a video screen is under it, so clicking reads as a deliberate
+   the instant something to choose is under it, so clicking reads as a deliberate
    action with feedback rather than a blind guess. Purely cosmetic (never
    intercepts the drag-to-look gesture underneath it). */
 .gond-viewer__reticle {
@@ -131,53 +131,9 @@
   transition: width 0.2s var(--ease-smooth);
 }
 
-/* Info placard — bottom-left, opposite the joystick. Appears/updates as the
-   nearest exhibit within INFO_RADIUS changes; a plain CSS fade rather than
-   a mount/unmount animation since it can swap directly from one exhibit's
-   card to another's without a blank gap in between. */
-.gond-viewer__info-card {
-  position: absolute;
-  left: 20px;
-  bottom: 28px;
-  z-index: 2;
-  width: min(320px, calc(100% - 180px));
-  padding: 14px 18px;
-  border-radius: var(--border-radius-sm);
-  background: rgba(20, 18, 15, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  animation: gondInfoCardIn 0.25s var(--ease-out);
-}
-
-.gond-viewer__info-card h4 {
-  margin: 0 0 6px;
-  font-family: var(--font-heading);
-  font-style: normal;
-  font-size: var(--text-md);
-  color: var(--color-white);
-}
-
-.gond-viewer__info-card p {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.75);
-  max-width: none;
-}
-
 @keyframes gondInfoCardIn {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-@media (max-width: 700px) {
-  .gond-viewer__info-card {
-    left: 12px;
-    bottom: 176px; /* clear of the walking pad */
-    width: calc(100% - 24px);
-  }
 }
 
 /* Welcome card: how to move about, shown until the visitor enters. */
@@ -265,7 +221,7 @@
 
 .gond-viewer__listen {
   min-height: 44px;
-  margin-top: 10px;
+  margin: 0 0 14px;
   padding: 0 18px;
   border: 1px solid rgba(255, 255, 255, 0.6);
   color: var(--color-white);
@@ -276,6 +232,51 @@
 .gond-viewer__listen:hover {
   background: var(--color-white);
   color: var(--color-ink);
+}
+
+/* The page's light scroll bars would glare on the dark cards. */
+.place-card::-webkit-scrollbar-track,
+.place-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.place-card::-webkit-scrollbar-thumb,
+.place-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* What a piece's label says of its making. */
+.gond-viewer__facts {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.gond-viewer__facts div {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 12px;
+}
+
+.gond-viewer__facts dt {
+  font-weight: 700;
+}
+
+.gond-viewer__facts dd {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* The films' list, with a still from each. */
+.gond-viewer__films img {
+  flex-shrink: 0;
+  width: 96px;
+  height: auto;
+  border-radius: 4px;
 }
 
 /* With a mouse the keys do the walking and the pointer does the aiming. */

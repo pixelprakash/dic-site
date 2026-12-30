@@ -23,7 +23,7 @@ export const EXPERIENCES = [
   {
     id: 'gond-virtual-museum',
     title: 'Gond Virtual Museum',
-    text: 'A room of Gond folk art, with tiger, horse, bird and dancer motifs, as a 3D gallery to walk through.',
-    image: '/images/projects/telangana-heritage.webp',
+    text: 'Walk through a hall of painted walls and Dhokra brass pieces, from the tiger Waghoba to the peacock Mor. Nine of them tell their story aloud, and two screens show films about Gond festivals, crafts and traditions.',
+    image: '/images/gond/museum.webp',
   },
 ];

@@ -8,6 +8,7 @@
 const LOCAL_VARIANTS = {
   '/images/chemistry/lab.webp': { widths: [600, 1000], full: 1600 },
   '/images/dragonfly/vertiport.webp': { widths: [600, 1000], full: 1600 },
+  '/images/gond/museum.webp': { widths: [600, 1000], full: 1600 },
   '/images/image103.webp': { widths: [600, 1000], full: 1200 },
   '/images/image39.webp': { widths: [600, 1000], full: 1600 },
   '/images/image40.webp': { widths: [600, 1000], full: 1600 },
