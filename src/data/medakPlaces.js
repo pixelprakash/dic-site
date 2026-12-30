@@ -1,6 +1,6 @@
-// The five signs at Medak Cathedral. The app has no texts; these are new, and say only
-// what the district's own page on the cathedral (medak.telangana.gov.in) and articles
-// in The Hindu (25 December 2023) and the Deccan Herald (22 December 2011) agree on.
+// The five signs at Medak Cathedral. The app has no texts; these are new. What they say
+// is taken from the district's own page on the cathedral (medak.telangana.gov.in) and
+// from articles about it in The Hindu and the Deccan Herald.
 //
 // `view` is where a visitor stands to read a sign, and which way they then look (yaw 0
 // is towards -z, pi towards +z); `sign` is where it stands. Metres, as in lib/medak.
