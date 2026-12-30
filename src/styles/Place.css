@@ -1,6 +1,6 @@
 /* The walkable 3D places (Ramappa Temple, Chemistry Lab, Dragonfly Air Taxi, Medak
-   Cathedral, Kalpaguru Temple): what they share beyond the Gond museum's viewer and
-   modal styles (GondMuseumViewer.css, GondMuseumModal.css). */
+   Cathedral, Kalpaguru Temple, the Gond museum): what they share beyond the styles in
+   GondMuseumViewer.css and GondMuseumModal.css. */
 
 .place .gond-viewer__vr-button {
   opacity: 1 !important; /* three.js fades it until hovered, which a headset or phone can't do */

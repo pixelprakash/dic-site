@@ -23,8 +23,8 @@ const NotLoaded = () => (
    the home page never open one. */
 export const latePlace = (load) => lazy(() => load().catch(() => ({ default: NotLoaded })))
 
-/* Full-viewport takeover for a walkable 3D place, on the same
-   mount-then-animate-out pattern (and the same styles) as GondMuseumModal.
+/* Full-viewport takeover for a walkable 3D place: it is mounted, animated in and, when it
+   closes, animated out before it goes. Its styles are in GondMuseumModal.css.
 
    `back` is a ref to a function that closes the topmost open layer inside the
    place (a list, a card) and says whether there was one; Escape calls it first

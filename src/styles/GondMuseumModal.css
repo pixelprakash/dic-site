@@ -111,9 +111,14 @@
 }
 
 .gond-modal__docs-panel-close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px -8px 0; /* easy to hit, without making the heading taller */
   color: rgba(255, 255, 255, 0.7);
   transition: color 0.2s var(--ease-out);
-  flex-shrink: 0;
 }
 
 .gond-modal__docs-panel-close:hover {
@@ -193,7 +198,10 @@
   position: absolute;
   top: 18px;
   right: 18px;
-  padding: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border-radius: 100px;
   background: rgba(255, 255, 255, 0.1);
   color: var(--color-white);
