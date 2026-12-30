@@ -135,7 +135,7 @@ export default function About() {
       </section>
 
       {/* Visit — the address and the one thing most visitors want to do. */}
-      <section className={`section section--ink about-visit reveal ${visitVis ? 'visible' : ''}`} ref={visitRef}>
+      <section className={`section about-visit reveal ${visitVis ? 'visible' : ''}`} ref={visitRef}>
         <div className="split">
           <div className="split__head">
             <h2 className="section-title">Visit the lab</h2>
@@ -154,7 +154,7 @@ export default function About() {
             </address>
             <div className="about-visit__actions">
               <a className="btn" href="mailto:dic@des.iith.ac.in?subject=Lab%20Visit%20Request">Request a visit</a>
-              <Link className="btn btn--on-dark" to="/contact">Contact the team</Link>
+              <Link className="btn btn--ghost" to="/contact">Contact the team</Link>
             </div>
           </div>
         </div>

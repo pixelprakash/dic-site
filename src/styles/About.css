@@ -52,11 +52,17 @@
   color: var(--color-dic-red-text-safe);
 }
 
+/* white, so it stands apart from the grey lab section above and the black
+   footer below */
+.about-visit {
+  background: var(--color-white);
+}
+
 .about-address {
   font-style: normal;
   font-size: var(--text-lg);
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-ink);
 }
 
 .about-visit__actions {
