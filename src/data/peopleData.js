@@ -859,10 +859,10 @@ export const MEMBERS = {
       id: 'surya-prakash-musunuri',
       name: 'Surya Prakash Musunuri',
       role: 'Project Staff',
-      bio: 'Design Engineer — Design Intern, Design Innovation Centre, IIT Hyderabad.',
+      bio: 'UX Engineer, Design Innovation Centre, IIT Hyderabad.',
       fullBio: [
-        'Surya Prakash Musunuri is a Design Engineer who brings six years of theoretical computer science education with a UX/UI design layer on top of it. At DIC he leads UX/UI design, frontend development, and AI-assisted workflows across DIC’s web properties.',
-        'He is also Co-Founder & Design Lead of ShunyaCoach, an AI startup for real-time crowd density monitoring on metro systems, backed by seed funding from IIT Hyderabad’s BUILD fund. His prior experience spans UX/UI roles at InnoMission and Error Technologies, plus internships in blockchain (Timechain Labs) and machine learning (CloudKarya).',
+        'Surya Prakash Musunuri is a UX Engineer who brings six years of theoretical computer science education with a UX/UI design layer on top of it. At DIC, where he started as a Design Intern and has been UX Engineer since March 2026, he leads UX/UI design, frontend development, and AI-assisted workflows across DIC’s web properties.',
+        'His prior experience spans UX/UI roles at InnoMission and Error Technologies, plus internships in blockchain (Timechain Labs) and machine learning (CloudKarya).',
       ],
       tags: ['UX/UI Design', 'Frontend Development', 'AI-Assisted Design'],
       researchAreas: [
@@ -879,8 +879,8 @@ export const MEMBERS = {
       ],
       // "Work Experience" — newest first, as given on the resume.
       experience: [
-        { role: 'Design Intern (UX Engineer)', org: 'Design Innovation Centre, IIT Hyderabad', duration: 'Sep 2025 – present', desc: 'Leads UX/UI design, frontend development, and AI-assisted workflows for DIC’s web properties.' },
-        { role: 'Co-Founder & Design Lead', org: 'ShunyaCoach (AI Startup)', duration: 'Nov 2025 – present', desc: 'Co-founded an AI-powered crowd density monitoring platform for metro transit, securing seed funding.' },
+        { role: 'UX Engineer', org: 'Design Innovation Centre, IIT Hyderabad', duration: 'Mar 2026 – present', desc: 'Leads UX/UI design, frontend development, and AI-assisted workflows for DIC’s web properties.' },
+        { role: 'Design Intern', org: 'Design Innovation Centre, IIT Hyderabad', duration: 'Sep 2025 – Feb 2026' },
         { role: 'UX/UI Designer', org: 'InnoMission', duration: 'Apr 2025 – Aug 2025', desc: 'Designed UI for an AI-supported mental health app and a mentorship platform.' },
         { role: 'UX/UI Designer', org: 'Error Technologies', duration: 'Oct 2024 – Mar 2025', desc: 'Led UI design for Tribe Africa, a web platform for African tourism and investment.' },
         { role: 'Blockchain Intern', org: 'Timechain Labs', duration: 'May 2023 – Aug 2023', desc: 'Designed a Bitcoin Document Format for decentralised document verification.' },
