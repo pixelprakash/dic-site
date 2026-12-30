@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useViewOnMap, ViewOnMapTrigger, ViewOnMapPanel } from './ViewOnMap';
 // Animated aquarium/fish band — parked for now. Not deleted: uncomment
@@ -79,11 +79,84 @@ function CopyLine({ text }) {
 //     that navy out pixel-by-pixel (by distance from the navy colour)
 //     before recolouring what's left to black.
 const FOOTER_LOGOS = [
-  { key: 'dic-nodal', src: '/images/dic-nodal-mono.webp', alt: 'DIC Nodal' },
-  { key: 'ministry-of-education', src: '/images/ministry-of-education-crop.webp', alt: 'Ministry of Education, Government of India', href: 'https://www.education.gov.in' },
-  { key: 'design-dept', src: '/images/design-dept-mono.webp', alt: 'Department of Design, IIT Hyderabad', href: 'https://design.iith.ac.in' },
-  { key: 'iith', src: '/images/iith-crop.webp', alt: 'Indian Institute of Technology Hyderabad', href: 'https://www.iith.ac.in' },
+  { key: 'dic-nodal', name: 'DIC Nodal', png: '/images/dic-nodal-mono.png', src: '/images/dic-nodal-mono.webp', alt: 'DIC Nodal' },
+  { key: 'ministry-of-education', name: 'Ministry of Education', png: '/images/ministry-of-education-crop.png', src: '/images/ministry-of-education-crop.webp', alt: 'Ministry of Education, Government of India', href: 'https://www.education.gov.in' },
+  { key: 'design-dept', name: 'Department of Design', png: '/images/design-dept-mono.png', src: '/images/design-dept-mono.webp', alt: 'Department of Design, IIT Hyderabad', href: 'https://design.iith.ac.in' },
+  { key: 'iith', name: 'IIT Hyderabad', png: '/images/iith-crop.png', src: '/images/iith-crop.webp', alt: 'Indian Institute of Technology Hyderabad', href: 'https://www.iith.ac.in' },
 ];
+
+function DownloadIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />
+    </svg>
+  );
+}
+
+// The logo strip, with a copy and a download button under each mark. Both give
+// the full-size PNG (the strip itself shows small WebP files, which many
+// office programs can't open).
+function Logos() {
+  const [status, setStatus] = useState({ key: null, message: '' });
+  const timer = useRef(null);
+
+  const copy = async (logo) => {
+    try {
+      // Safari needs the ClipboardItem made during the click, so hand it the
+      // download still in progress instead of waiting for it first.
+      const image = fetch(logo.png).then(async (r) => {
+        if (!r.ok) throw new Error(r.status);
+        return new Blob([await r.arrayBuffer()], { type: 'image/png' });
+      });
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': image })]);
+      setStatus({ key: logo.key, message: `${logo.name} logo copied` });
+    } catch {
+      setStatus({ key: null, message: 'This browser could not copy it. Use the download button instead.' });
+    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setStatus({ key: null, message: '' }), 3000);
+  };
+
+  return (
+    <div className="footer__logo-block">
+      <h2 className="footer__contact-title">Logos: copy or download</h2>
+      <div className="footer__logos" role="list" aria-label="Affiliated organisations">
+        {FOOTER_LOGOS.map((logo) => {
+          const img = (
+            <img
+              src={logo.src}
+              alt={logo.alt}
+              className="footer__logo-item"
+              loading="lazy"
+              decoding="async"
+              onError={(e) => { e.currentTarget.closest('[role="listitem"]').style.display = 'none'; }}
+            />
+          );
+          return (
+            <div className="footer__logo-item-wrap" role="listitem" key={logo.key}>
+              {logo.href ? (
+                <a className="footer__logo-chip" href={logo.href} target="_blank" rel="noopener noreferrer">
+                  {img}
+                </a>
+              ) : (
+                <span className="footer__logo-chip">{img}</span>
+              )}
+              <div className="footer__logo-actions">
+                <button type="button" onClick={() => copy(logo)} aria-label={`Copy the ${logo.name} logo`} title="Copy logo">
+                  {status.key === logo.key ? <CheckIcon /> : <CopyIcon />}
+                </button>
+                <a href={logo.png} download={`${logo.key}-logo.png`} aria-label={`Download the ${logo.name} logo (PNG)`} title="Download PNG">
+                  <DownloadIcon />
+                </a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="footer__logo-status" aria-live="polite">{status.message}</p>
+    </div>
+  );
+}
 
 const CONTACT_GROUPS = [
   { heading: 'General enquiries', lines: ['+91 40 2301 6000', 'dic@des.iith.ac.in'] },
@@ -165,38 +238,7 @@ export default function Footer() {
                 </div>
               ))}
 
-              <div className="footer__logos" role="list" aria-label="Affiliated organisations">
-                {FOOTER_LOGOS.map((logo) => {
-                  const img = (
-                    <img
-                      src={logo.src}
-                      alt={logo.alt}
-                      className="footer__logo-item"
-                      loading="lazy"
-                      decoding="async"
-                      onError={(e) => { e.currentTarget.closest('[role="listitem"]').style.display = 'none'; }}
-                    />
-                  );
-                  return (
-                    <div className="footer__logo-item-wrap" role="listitem" key={logo.key}>
-                      {logo.href ? (
-                        <a
-                          className="footer__logo-chip"
-                          href={logo.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {img}
-                        </a>
-                      ) : (
-                        <span className="footer__logo-chip">
-                          {img}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              <Logos />
             </div>
 
             <div className="footer__brand-map">

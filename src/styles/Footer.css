@@ -11,19 +11,6 @@
   position: relative;
   z-index: 1;
   padding: clamp(40px, 5vw, 56px) var(--page-gutter) 0;
-  /* Let clicks/hovers fall through the empty space of this content layer to
-     the swimming fish behind it — only real controls opt back in below. */
-  pointer-events: none;
-}
-
-.footer__inner a,
-.footer__inner button,
-.footer__inner input,
-.footer__inner select,
-.footer__inner textarea,
-.footer__inner label,
-.footer__inner iframe {
-  pointer-events: auto;
 }
 
 /* ─── Main columns ─── */
@@ -219,7 +206,8 @@
   margin-top: 28px;
 }
 
-.footer__contact-group .footer__contact-title {
+.footer__contact-group .footer__contact-title,
+.footer__logo-block .footer__contact-title {
   font-family: var(--font-body);
   font-style: normal;
   font-weight: 500;
@@ -276,14 +264,54 @@
    already high-resolution source files (1200–1600px) — there was
    nothing to lose by displaying them larger, and small was the actual
    cause of them reading as blurry/hard to make out. */
-.footer__logos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
+.footer__logo-block {
   margin-top: 28px;
   padding-top: 24px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer__logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+/* copy and download, the same width as the logo above them */
+.footer__logo-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.footer__logo-actions :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: var(--color-white);
+  cursor: pointer;
+}
+
+.footer__logo-actions :is(button, a):hover {
+  border-color: var(--color-white);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.footer__logo-actions :is(button, a):focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+.footer__logo-status {
+  min-height: 1.5em;
+  margin-top: 8px;
+  font-size: var(--text-sm);
 }
 
 .footer__logo-chip {

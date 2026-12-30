@@ -445,7 +445,7 @@ html[data-design='a'] .footer__cta-link {
   font-family: var(--font-display);
 }
 
-html[data-design='a'] .footer__contact-group .footer__contact-title {
+html[data-design='a'] :is(.footer__contact-group, .footer__logo-block) .footer__contact-title {
   font-family: var(--font-display);
   font-weight: 700;
   font-stretch: 90%;
